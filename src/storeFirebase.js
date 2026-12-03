@@ -1,0 +1,172 @@
+// Firebase backend: anonymous auth + Firestore.
+// Rooms are keyed by a short human code; swipes are keyed `${uid}_${nameId}` so a
+// decision never changes identity when the name pool grows - new names simply
+// appear as unseen, and nobody ever re-swipes a name they already answered.
+
+import { initializeApp } from 'firebase/app'
+import { getAuth, signInAnonymously } from 'firebase/auth'
+import {
+  getFirestore, doc, getDoc, setDoc, updateDoc, collection,
+  query, onSnapshot, serverTimestamp, getDocs,
+} from 'firebase/firestore'
+
+const SESSION_KEY = 'yesh-shem:session'
+
+function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)) } catch { return null }
+}
+function saveSession(s) {
+  if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+  else localStorage.removeItem(SESSION_KEY)
+}
+
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ'
+function makeCode() {
+  const letters = Array.from({ length: 2 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')
+  const digits = String(Math.floor(1000 + Math.random() * 9000))
+  return `${letters}-${digits}`
+}
+
+export class FirebaseStore {
+  constructor(cfg) {
+    this.mode = 'firebase'
+    this.cfg = cfg
+  }
+
+  async init() {
+    this.app = initializeApp(this.cfg)
+    this.auth = getAuth(this.app)
+    this.db = getFirestore(this.app)
+    await new Promise((resolve, reject) => {
+      const unsub = this.auth.onAuthStateChanged((u) => { if (u) { unsub(); resolve() } })
+      signInAnonymously(this.auth).catch(reject)
+    })
+    this.uid = this.auth.currentUser.uid
+    this.session = loadSession()
+    if (this.session && this.session.mode === 'firebase') {
+      const room = await getDoc(doc(this.db, 'rooms', this.session.roomCode))
+      if (!room.exists()) this.session = null
+      else this.room = { code: this.session.roomCode, ...room.data() }
+    }
+  }
+
+  get myName() { return this.session?.myName || '' }
+  get roomCode() { return this.session?.roomCode || null }
+  get partnerJoined() {
+    return !!(this.room && (this.room.parentUids || []).length >= 2)
+  }
+  get partnerName() {
+    if (!this.room?.parents) return ''
+    const other = Object.entries(this.room.parents).find(([uid]) => uid !== this.uid)
+    return other ? other[1].name : ''
+  }
+
+  async createRoom(myName) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = makeCode()
+      const ref = doc(this.db, 'rooms', code)
+      const existing = await getDoc(ref)
+      if (existing.exists()) continue
+      await setDoc(ref, {
+        createdAt: serverTimestamp(),
+        parentUids: [this.uid],
+        parents: { [this.uid]: { name: myName } },
+        filters: { tiers: [1, 2, 3, 4], gender: 'all' },
+      })
+      this.session = { mode: 'firebase', roomCode: code, myName }
+      saveSession(this.session)
+      this.room = { code, parentUids: [this.uid], parents: { [this.uid]: { name: myName } }, filters: { tiers: [1, 2, 3, 4], gender: 'all' } }
+      return code
+    }
+    throw new Error('לא הצלחנו ליצור חדר, נסו שוב')
+  }
+
+  async joinRoom(code, myName) {
+    const normalized = code.trim().toUpperCase()
+    const ref = doc(this.db, 'rooms', normalized)
+    const snap = await getDoc(ref)
+    if (!snap.exists()) throw new Error('הקוד לא נמצא, בדקו שוב')
+    const data = snap.data()
+    const uids = data.parentUids || []
+    if (uids.includes(this.uid)) {
+      // rejoining from a device that lost its session
+      this.session = { mode: 'firebase', roomCode: normalized, myName }
+      saveSession(this.session)
+      this.room = { code: normalized, ...data }
+      return normalized
+    }
+    if (uids.length >= 2) throw new Error('החדר הזה כבר מלא - מיועד לשני הורים')
+    await updateDoc(ref, {
+      parentUids: [...uids, this.uid],
+      [`parents.${this.uid}`]: { name: myName },
+    })
+    this.session = { mode: 'firebase', roomCode: normalized, myName }
+    saveSession(this.session)
+    this.room = { code: normalized, ...data, parentUids: [...uids, this.uid] }
+    return normalized
+  }
+
+  roomRef() { return doc(this.db, 'rooms', this.session.roomCode) }
+
+  async getSwipes() {
+    const snap = await getDocs(query(collection(this.db, 'rooms', this.session.roomCode, 'swipes')))
+    const mine = {}
+    snap.forEach((d) => {
+      const data = d.data()
+      if (data.uid === this.uid) mine[data.nameId] = { decision: data.decision, at: data.at?.toMillis?.() || 0 }
+    })
+    return mine
+  }
+
+  async swipe(nameId, decision) {
+    const swipesCol = collection(this.db, 'rooms', this.session.roomCode, 'swipes')
+    await setDoc(doc(swipesCol, `${this.uid}_${nameId}`), {
+      uid: this.uid, nameId, decision, at: serverTimestamp(),
+    })
+    if (decision !== 'like') return { matched: false }
+    const partnerUids = (this.room?.parentUids || []).filter((u) => u !== this.uid)
+    for (const partner of partnerUids) {
+      const theirs = await getDoc(doc(swipesCol, `${partner}_${nameId}`))
+      if (theirs.exists() && theirs.data().decision === 'like') {
+        // Deterministic doc id: if both swipe in the same second, both writes
+        // land on the same doc and the match is created exactly once.
+        await setDoc(doc(this.db, 'rooms', this.session.roomCode, 'matches', nameId), {
+          nameId, at: serverTimestamp(), by: [this.uid, partner],
+        })
+        return { matched: true }
+      }
+    }
+    return { matched: false }
+  }
+
+  onMatches(cb) {
+    return onSnapshot(
+      query(collection(this.db, 'rooms', this.session.roomCode, 'matches')),
+      (snap) => {
+        const matches = []
+        snap.forEach((d) => matches.push({ nameId: d.id, at: d.data().at?.toMillis?.() || Date.now() }))
+        matches.sort((a, b) => b.at - a.at)
+        cb(matches)
+      },
+      (err) => console.error('matches listener failed', err)
+    )
+  }
+
+  onRoom(cb) {
+    return onSnapshot(this.roomRef(), (snap) => {
+      if (!snap.exists()) return
+      this.room = { code: this.session.roomCode, ...snap.data() }
+      const parentNames = Object.values(this.room.parents || {}).map((p) => p.name)
+      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames })
+    })
+  }
+
+  async setFilters(filters) {
+    await updateDoc(this.roomRef(), { filters })
+  }
+
+  async leave() {
+    saveSession(null)
+    this.session = null
+  }
+}

@@ -1,0 +1,177 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { TIER_LABELS, GENDER_LABELS, filterPool, totalInFilter } from '../names.js'
+
+const SWIPE_THRESHOLD = 90
+
+export default function Deck({ store, names, room, session }) {
+  const [swipes, setSwipes] = useState(null)
+  const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], gender: 'all' })
+  const [showFilters, setShowFilters] = useState(false)
+  const [drag, setDrag] = useState(null) // {dx, active}
+  const [leaving, setLeaving] = useState(null) // 'left' | 'right'
+  const cardRef = useRef(null)
+  const dragState = useRef(null)
+
+  useEffect(() => {
+    store.getSwipes().then(setSwipes)
+  }, [store])
+
+  useEffect(() => {
+    if (room?.filters) setFilters(room.filters)
+  }, [room])
+
+  const pool = useMemo(() => {
+    if (!swipes) return []
+    return filterPool(names, swipes, filters)
+  }, [names, swipes, filters])
+
+  const total = useMemo(() => totalInFilter(names, filters), [names, filters])
+  const done = total - pool.length
+  const current = pool[0]
+
+  function decide(decision) {
+    if (!current || leaving) return
+    setLeaving(decision === 'like' ? 'right' : 'left')
+    const nameId = current.id
+    setTimeout(async () => {
+      setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now() } }))
+      setLeaving(null)
+      setDrag(null)
+      try { await store.swipe(nameId, decision) } catch (e) { console.error('swipe failed', e) }
+    }, 240)
+  }
+
+  // --- pointer drag ---
+  function onPointerDown(e) {
+    if (!current || leaving) return
+    cardRef.current?.setPointerCapture(e.pointerId)
+    dragState.current = { startX: e.clientX, dx: 0 }
+    setDrag({ dx: 0, active: true })
+  }
+  function onPointerMove(e) {
+    if (!dragState.current) return
+    const dx = e.clientX - dragState.current.startX
+    dragState.current.dx = dx
+    setDrag({ dx, active: true })
+  }
+  function onPointerUp() {
+    if (!dragState.current) return
+    const dx = dragState.current.dx
+    dragState.current = null
+    setDrag(null)
+    // RTL: rightward drag (positive dx) = like, matching Tinder's right-swipe
+    if (dx > SWIPE_THRESHOLD) decide('like')
+    else if (dx < -SWIPE_THRESHOLD) decide('pass')
+  }
+
+  function toggleTier(t) {
+    const tiers = filters.tiers.includes(t)
+      ? filters.tiers.filter((x) => x !== t)
+      : [...filters.tiers, t].sort()
+    if (tiers.length === 0) return
+    const next = { ...filters, tiers }
+    setFilters(next)
+    store.setFilters(next).catch(console.error)
+  }
+
+  function setGender(g) {
+    const next = { ...filters, gender: g }
+    setFilters(next)
+    store.setFilters(next).catch(console.error)
+  }
+
+  if (!swipes) return <div className="center-spin">טוען…</div>
+
+  const dragStyle = drag ? { transform: `translateX(${drag.dx}px) rotate(${drag.dx / 18}deg)` } : undefined
+  const likeOpacity = drag ? Math.min(1, Math.max(0, drag.dx / SWIPE_THRESHOLD)) : 0
+  const passOpacity = drag ? Math.min(1, Math.max(0, -drag.dx / SWIPE_THRESHOLD)) : 0
+
+  return (
+    <>
+      <div className="progress">
+        <div className="track"><div className="fill" style={{ width: total ? `${(done / total) * 100}%` : 0 }} /></div>
+        <div className="label">
+          <span>שמות לבן וניטרליים</span>
+          <span>{done} מתוך {total}</span>
+        </div>
+      </div>
+
+      <div className="deck">
+        {pool.length > 2 && <div className="backcard b1" />}
+        {pool.length > 1 && <div className="backcard b2" />}
+        {current ? (
+          <div
+            ref={cardRef}
+            className={`namecard ${drag?.active ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''}`}
+            style={dragStyle}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+          >
+            <span className="stamp like" style={{ opacity: likeOpacity }}>אהבנו</span>
+            <span className="stamp pass" style={{ opacity: passOpacity }}>לא</span>
+            <div className="genderchip">{GENDER_LABELS[current.gender]}</div>
+            <div className="bigname">{current.name}</div>
+            <div className="popline">
+              <span className="poptier">{TIER_LABELS[current.popularityTier]}</span>
+              <span className="popdots">
+                {[1, 2, 3, 4].map((i) => (
+                  <i key={i} className={i <= 5 - current.popularityTier ? 'on' : ''} />
+                ))}
+              </span>
+            </div>
+            <div className="cardspacer" />
+            <div className="popfact">
+              מקום <b>#{current.popularityRank}</b> · {current.born2024.toLocaleString('he-IL')} תינוקות ב-2024
+            </div>
+            <div className="swipehint" style={{ marginTop: 12 }}>החליקו ימינה לאהוב · שמאלה לדלג</div>
+          </div>
+        ) : (
+          <div className="empty">
+            <div className="big">🎉</div>
+            <div style={{ fontWeight: 700, fontSize: 18, color: 'var(--ink)' }}>סיימתם את החבילה!</div>
+            <div>גללנו על {total} שמות. אפשר לשנות פילטרים כדי לראות עוד,<br />או לחכות לשמות חדשים שיוסיפו למאגר.</div>
+          </div>
+        )}
+      </div>
+
+      <div className="actions">
+        <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
+        <button className="abtn" style={{ width: 52, height: 52, fontSize: 18 }} aria-label="פילטרים" onClick={() => setShowFilters(true)}>☰</button>
+        <button className="abtn like" aria-label="אהבתי" onClick={() => decide('like')} disabled={!current}>♥</button>
+      </div>
+
+      {showFilters && (
+        <>
+          <div className="sheet-back" onClick={() => setShowFilters(false)} />
+          <div className="sheet">
+            <h2>סינון השמות</h2>
+            <div className="sub">הפילטרים משותפים לשני ההורים</div>
+            <div className="fgroup">
+              <div className="fl">פופולריות (לפי נתוני הלמ"ס)</div>
+              <div className="fchips">
+                {[1, 2, 3, 4].map((t) => (
+                  <button key={t} className={`fchip ${filters.tiers.includes(t) ? 'on' : ''}`} onClick={() => toggleTier(t)}>
+                    {TIER_LABELS[t]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="fgroup">
+              <div className="fl">סוג</div>
+              <div className="fchips">
+                <button className={`fchip ${filters.gender === 'all' ? 'on2' : ''}`} onClick={() => setGender('all')}>הכל</button>
+                <button className={`fchip ${filters.gender === 'M' ? 'on2' : ''}`} onClick={() => setGender('M')}>בן</button>
+                <button className={`fchip ${filters.gender === 'U' ? 'on2' : ''}`} onClick={() => setGender('U')}>ניטרלי</button>
+              </div>
+            </div>
+            <button className="cta" style={{ margin: '4px 0 0', width: '100%' }} onClick={() => setShowFilters(false)}>
+              שמירה · {pool.length + done} שמות בחבילה
+            </button>
+          </div>
+        </>
+      )}
+    </>
+  )
+}

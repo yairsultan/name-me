@@ -1,0 +1,98 @@
+// Data layer: one interface, two backends.
+// - FirebaseStore: anonymous auth + Firestore, shared state between both parents.
+// - LocalStore: localStorage demo mode so the UI works before Firebase is configured.
+
+const SESSION_KEY = 'yesh-shem:session'
+
+export function loadSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)) } catch { return null }
+}
+
+function saveSession(s) {
+  if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+  else localStorage.removeItem(SESSION_KEY)
+}
+
+export async function createStore() {
+  let cfg = null
+  try {
+    cfg = await fetch('./firebase-config.json', { cache: 'no-store' }).then((r) => r.json())
+  } catch { /* fall through to local mode */ }
+  if (cfg && cfg.apiKey && cfg.projectId) {
+    try {
+      const { FirebaseStore } = await import('./storeFirebase.js')
+      const store = new FirebaseStore(cfg)
+      await store.init()
+      return store
+    } catch (err) {
+      console.error('Firebase init failed, falling back to local mode', err)
+    }
+  }
+  const store = new LocalStore()
+  await store.init()
+  return store
+}
+
+// ---------------------------------------------------------------------------
+// Local demo backend (single device, no partner). Lets the UI run before the
+// Firebase project exists. Everything it stores stays on this device.
+// ---------------------------------------------------------------------------
+class LocalStore {
+  constructor() {
+    this.mode = 'local'
+    this.roomCode = 'DEMO'
+    this.partnerJoined = false
+    this._matchListeners = []
+    this._roomListeners = []
+    this.matches = []
+  }
+
+  async init() {
+    const s = loadSession()
+    this.session = s && s.mode === 'local' ? s : null
+    this.swipes = JSON.parse(localStorage.getItem('yesh-shem:local-swipes') || '{}')
+  }
+
+  get myName() { return this.session?.myName || '' }
+
+  async createRoom(myName) {
+    this.session = { mode: 'local', myName }
+    saveSession(this.session)
+    return this.roomCode
+  }
+
+  async joinRoom(code, myName) {
+    throw new Error('מצב הדגמה לא תומך בחיבור זוג - צריך חדר Firebase')
+  }
+
+  async getSwipes() { return { ...this.swipes } }
+
+  async swipe(nameId, decision) {
+    this.swipes[nameId] = { decision, at: Date.now() }
+    localStorage.setItem('yesh-shem:local-swipes', JSON.stringify(this.swipes))
+    return { matched: false } // no partner in demo mode
+  }
+
+  onMatches(cb) {
+    this._matchListeners.push(cb)
+    cb(this.matches)
+    return () => { this._matchListeners = this._matchListeners.filter((f) => f !== cb) }
+  }
+
+  onRoom(cb) {
+    this._roomListeners.push(cb)
+    cb({ filters: { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames: [this.myName] })
+    return () => { this._roomListeners = this._roomListeners.filter((f) => f !== cb) }
+  }
+
+  async setFilters(filters) {
+    localStorage.setItem('yesh-shem:local-filters', JSON.stringify(filters))
+    this._roomListeners.forEach((cb) => cb({ filters, parentNames: [this.myName] }))
+  }
+
+  async leave() {
+    saveSession(null)
+    localStorage.removeItem('yesh-shem:local-swipes')
+    localStorage.removeItem('yesh-shem:local-filters')
+  }
+}
