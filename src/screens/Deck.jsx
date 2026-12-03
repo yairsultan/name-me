@@ -59,7 +59,7 @@ export default function Deck({ store, names, room, session }) {
   }
   function onPointerDown(e) {
     if (!current || leaving) return
-    cardRef.current?.setPointerCapture(e.pointerId)
+    try { cardRef.current?.setPointerCapture(e.pointerId) } catch { /* synthetic or already-released pointer */ }
     dragState.current = { startX: e.clientX }
     setDragging(true)
   }
