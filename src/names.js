@@ -1,3 +1,7 @@
+// Meanings UI is hidden until the meanings data is regenerated from better
+// sources. Data loading and code paths stay intact; only rendering is gated.
+export const SHOW_MEANINGS = false
+
 // Name pool loading and filtering. The pool is a static JSON generated from
 // Israeli CBS birth-name data (see public/names.json for provenance).
 // Adding names later = appending entries with fresh ids; swipe history is keyed

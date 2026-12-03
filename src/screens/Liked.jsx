@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { TIER_LABELS, GENDER_LABELS } from '../names.js'
+import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS } from '../names.js'
 import { HeartPlain } from '../components/icons.jsx'
 import { timeAgo } from './Matches.jsx'
 
@@ -46,7 +46,7 @@ export default function Liked({ store, names }) {
               <div className="heart"><HeartPlain /></div>
               <div>
                 <div className="nm">{l.name.name}</div>
-                {l.name.about?.m && <div className="mm" style={{ color: 'var(--ink)' }}>{l.name.about.m}</div>}
+                {SHOW_MEANINGS && l.name.about?.m && <div className="mm" style={{ color: 'var(--ink)' }}>{l.name.about.m}</div>}
                 <div className="mm">{l.name.custom ? `${GENDER_LABELS[l.name.gender]} · נוסף ידנית` : `${GENDER_LABELS[l.name.gender]} · ${TIER_LABELS[l.name.popularityTier]} · #${l.name.popularityRank}`}</div>
               </div>
               <div className="when">

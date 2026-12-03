@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { TIER_LABELS, GENDER_LABELS, MODE_LABELS, MODE_PROGRESS, poolMode, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
+import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS, MODE_LABELS, MODE_PROGRESS, poolMode, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -223,7 +223,7 @@ export default function Deck({ store, names, room, session }) {
             <span className="stamp like" ref={likeStampRef}>אהבנו</span>
             <span className="stamp pass" ref={passStampRef}>לא</span>
             <CardFace entry={current} />
-            {current.about && (
+            {SHOW_MEANINGS && current.about && (
               <button
                 className="aboutbtn"
                 onPointerDown={(e) => e.stopPropagation()}
