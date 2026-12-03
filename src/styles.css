@@ -207,6 +207,13 @@ input { font-family: inherit; }
 /* ---------- matches ---------- */
 .mtitle { font-family: 'Frank Ruhl Libre', serif; font-weight: 900; font-size: 26px; padding: 6px 20px 2px; }
 .mcount { font-size: 13px; color: var(--ink-soft); padding: 0 20px 12px; }
+.fitrow { display: flex; gap: 8px; margin: 0 20px 12px; }
+.fitsave { border: 0; background: var(--terra); color: #fff; border-radius: 14px; padding: 0 18px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+.fitline { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+.fitdot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.fitdot.good { background: var(--sage); }
+.fitdot.mid { background: var(--ink-soft); }
+.fitdot.bad { background: var(--terra); }
 .mlist { flex: 1; padding: 2px 20px 16px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .mrow { background: var(--card); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 14px rgba(46, 51, 59, .07); }
 .mrow .heart { width: 34px; height: 34px; border-radius: 50%; background: var(--terra-soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

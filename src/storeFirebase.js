@@ -233,7 +233,7 @@ export class FirebaseStore {
       const uids = (this.room.parentUids || []).filter((u) => parents[u])
       const parentNames = (uids.length ? uids.map((u) => parents[u]) : Object.values(parents)).map((p) => p.name)
       const customNames = Object.values(this.room.customNames || {})
-      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames, customNames })
+      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames, customNames, familyName: this.room.familyName || '' })
     })
   }
 
@@ -247,6 +247,12 @@ export class FirebaseStore {
 
   async setFilters(filters) {
     await updateDoc(this.roomRef(), { filters })
+  }
+
+  // Family name for the liked-tab fit check: one plain string on the room
+  // doc, same member-update permission as filters.
+  async setFamilyName(familyName) {
+    await updateDoc(this.roomRef(), { familyName })
   }
 
   async leave() {

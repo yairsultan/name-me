@@ -141,7 +141,7 @@ export default function App() {
           session={session}
         />
       ) : tab === 'liked' ? (
-        <Liked store={store} names={allNames} />
+        <Liked store={store} names={allNames} room={room} />
       ) : (
         <Matches matches={matchNames} />
       )}
