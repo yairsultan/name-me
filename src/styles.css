@@ -21,6 +21,12 @@ html, body, #root { height: 100%; }
    direction) and the whole page rubber-bands - the flicker Yair saw on
    leftward swipes. Clip it: hidden as fallback, clip where supported. */
 html, body { overflow-x: hidden; overflow-x: clip; }
+/* Note: only the page level is clipped. Clipping .deck itself cut off the
+   card's soft box-shadow at the deck rect (a hard gray frame) and made the
+   revealed behind-card look flat mid-drag - the deck rect equals the card
+   rect, so there is no room for the shadow. The page-level clip alone is
+   what removes the iOS scrollable overflow; the fly-out may paint over the
+   margins again, as it always did. */
 
 body {
   font-family: 'Heebo', system-ui, sans-serif;
@@ -61,7 +67,7 @@ input { font-family: inherit; }
 .progress .label { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
 
 /* ---------- deck ---------- */
-.deck { flex: 1; position: relative; margin: 12px 20px 0; min-height: 0; overflow: hidden; overflow: clip; }
+.deck { flex: 1; position: relative; margin: 12px 20px 0; min-height: 0; }
 .backcard { position: absolute; inset: 0; background: var(--card); border-radius: 28px; box-shadow: 0 10px 30px rgba(46, 51, 59, .08); }
 .backcard.b1 { transform: scale(.94) translateY(14px); opacity: .65; }
 .backcard.b2 { transform: scale(.97) translateY(7px); opacity: .85; }
