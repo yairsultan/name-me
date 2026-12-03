@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { TIER_LABELS, GENDER_LABELS, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
+import { TIER_LABELS, GENDER_LABELS, MODE_LABELS, MODE_PROGRESS, poolMode, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -156,7 +156,7 @@ export default function Deck({ store, names, room, session }) {
       <div className="progress">
         <div className="track"><div className="fill" style={{ width: total ? `${(done / total) * 100}%` : 0 }} /></div>
         <div className="label">
-          <span>שמות לבן וניטרליים</span>
+          <span>{MODE_PROGRESS[poolMode(filters.gender)]}</span>
           <span>{done} מתוך {total}</span>
         </div>
       </div>
@@ -255,6 +255,7 @@ export default function Deck({ store, names, room, session }) {
             <div className="fchips" style={{ marginBottom: 12 }}>
               <button className={`fchip ${addGender === 'M' ? 'on2' : ''}`} onClick={() => setAddGender('M')}>בן</button>
               <button className={`fchip ${addGender === 'U' ? 'on2' : ''}`} onClick={() => setAddGender('U')}>ניטרלי</button>
+              <button className={`fchip ${addGender === 'F' ? 'on2' : ''}`} onClick={() => setAddGender('F')}>בת</button>
             </div>
             {addError && <div className="adderr">{addError}</div>}
             <button className="cta" style={{ margin: '4px 0 0', width: '100%' }} onClick={submitAdd}>הוספה לחבילה</button>
@@ -318,9 +319,9 @@ export default function Deck({ store, names, room, session }) {
             <div className="fgroup">
               <div className="fl">סוג</div>
               <div className="fchips">
-                <button className={`fchip ${filters.gender === 'all' ? 'on2' : ''}`} onClick={() => setGender('all')}>הכל</button>
-                <button className={`fchip ${filters.gender === 'M' ? 'on2' : ''}`} onClick={() => setGender('M')}>בן</button>
-                <button className={`fchip ${filters.gender === 'U' ? 'on2' : ''}`} onClick={() => setGender('U')}>ניטרלי</button>
+                {Object.entries(MODE_LABELS).map(([key, label]) => (
+                  <button key={key} className={`fchip ${poolMode(filters.gender) === key ? 'on2' : ''}`} onClick={() => setGender(key)}>{label}</button>
+                ))}
               </div>
             </div>
             <button className="cta" style={{ margin: '4px 0 0', width: '100%' }} onClick={() => setShowFilters(false)}>
