@@ -287,3 +287,10 @@ input { font-family: inherit; }
 .aboutbtn { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--terra); border: 1.5px solid var(--terra-soft); border-radius: 99px; padding: 7px 18px; background: var(--card); }
 .aboutlabel { font-size: 12px; font-weight: 700; color: var(--terra); margin-top: 14px; }
 .abouttext { font-size: 16px; color: var(--ink); line-height: 1.5; margin-top: 3px; }
+
+/* Girl accent: dusty rose, same design language (see .namecard.g-U for neutral). */
+:root { --rose: #B5657E; --rose-soft: #F2DEE4; }
+.namecard.g-F { --terra: var(--rose); --terra-soft: var(--rose-soft); --terra-dark: #8E4A60; }
+@media (prefers-color-scheme: dark) {
+  .namecard.g-F { --terra: #C97E95; --terra-soft: #3E2A31; }
+}

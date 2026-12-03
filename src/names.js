@@ -4,7 +4,15 @@
 // by id, so existing decisions are untouched.
 
 export const TIER_LABELS = { 1: 'נפוץ מאוד', 2: 'נפוץ', 3: 'בינוני', 4: 'נדיר' }
-export const GENDER_LABELS = { M: 'בן', U: 'ניטרלי' }
+export const GENDER_LABELS = { M: 'בן', F: 'בת', U: 'ניטרלי' }
+export const MODE_LABELS = { boys: 'בנים', girls: 'בנות', surprise: 'הפתעה' }
+// Pool modes: boys = M+U, girls = F+U, surprise = everything. Legacy stored
+// values map so existing rooms keep their meaning.
+export function poolMode(g) {
+  if (g === 'girls' || g === 'surprise') return g
+  return 'boys'
+}
+export const MODE_PROGRESS = { boys: 'שמות לבן וניטרליים', girls: 'שמות לבת וניטרליים', surprise: 'הפתעה - בן, בת וניטרליים' }
 export const STYLES = ['מקראי', 'מודרני', 'בינלאומי', 'טבע', 'נוסטלגי']
 export const SYL_OPTIONS = [{ key: 1, label: 'הברה אחת' }, { key: 2, label: '2 הברות' }, { key: 3, label: '3 ויותר' }]
 export const ORDER_LABELS = { popularity: 'לפי פופולריות', random: 'אקראי', alpha: 'מא״ב עד ת״א' }
