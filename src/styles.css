@@ -241,3 +241,20 @@ input { font-family: inherit; }
   .codeline { background: rgba(0,0,0,.15); border-color: #4A5058; }
   .cta.secondary { background: var(--card); }
 }
+
+.googlebtn {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; padding: 14px 18px; border-radius: 16px;
+  background: #fff; color: var(--ink); border: 1.5px solid rgba(46, 51, 59, .14);
+  font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.googlebtn:active { transform: scale(.97); }
+.googlebtn:disabled { opacity: .55; }
+
+.admin { padding-bottom: 24px; }
+.adminroom { border-top: 1px solid rgba(46, 51, 59, .1); padding: 12px 0; }
+.adminroom-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.adminroom-head .code { font-weight: 800; letter-spacing: 2px; direction: ltr; }
+.admingroup { font-size: 13px; line-height: 1.7; margin-bottom: 4px; }
+.admingroup b { color: var(--terra); }
