@@ -1,5 +1,5 @@
 // Data layer: one interface, two backends.
-// - FirebaseStore: anonymous auth + Firestore, shared state between both parents.
+// - FirebaseStore: Google sign-in + Firestore, shared state between both parents.
 // - LocalStore: localStorage demo mode so the UI works before Firebase is configured.
 
 const SESSION_KEY = 'yesh-shem:session'
