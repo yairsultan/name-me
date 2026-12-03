@@ -87,6 +87,10 @@ input { font-family: inherit; }
   will-change: transform;
 }
 .namecard.dragging { transition: none; cursor: grabbing; }
+/* The incoming card starts at the back card's exact pose (see .backcard.b2)
+   and rises into place. Only the swiped card ever moves sideways. */
+@keyframes cardRise { from { transform: scale(.97) translateY(7px); opacity: .85; } to { transform: none; opacity: 1; } }
+.namecard.rise { animation: cardRise .28s ease; }
 .namecard.fly-right { transform: translateX(130%) rotate(14deg) !important; opacity: 0; }
 .namecard.fly-left { transform: translateX(-130%) rotate(-14deg) !important; opacity: 0; }
 

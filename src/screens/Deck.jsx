@@ -40,6 +40,7 @@ export default function Deck({ store, names, room, session }) {
   const [addError, setAddError] = useState('')
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
   const [frozenBack, setFrozenBack] = useState(null) // back card content during the swap
+  const [riseId, setRiseId] = useState(null) // front card playing its rise-in animation
   const unfreezeTimer = useRef(null)
   const cardRef = useRef(null)
   const likeStampRef = useRef(null)
@@ -77,6 +78,9 @@ export default function Deck({ store, names, room, session }) {
     setTimeout(async () => {
       setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now() } }))
       setLeaving(null)
+      // The incoming card is keyed fresh below, so it mounts at the back
+      // card's pose and rises into the front position - no sideways entry.
+      setRiseId(pool[1]?.id ?? null)
       // Unfreeze only after the new front card's slide-in transition (.28s)
       // has finished, so the back card's content change happens fully
       // covered behind it.
@@ -103,6 +107,7 @@ export default function Deck({ store, names, room, session }) {
   }
   function onPointerDown(e) {
     if (!current || leaving) return
+    setRiseId(null) // a grab cancels the rise so the drag owns the transform
     try { cardRef.current?.setPointerCapture(e.pointerId) } catch { /* synthetic or already-released pointer */ }
     dragState.current = { startX: e.clientX }
     setDragging(true)
@@ -207,8 +212,9 @@ export default function Deck({ store, names, room, session }) {
         ) })()}
         {current ? (
           <div
+            key={current.id}
             ref={cardRef}
-            className={`namecard g-${current.gender} ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''}`}
+            className={`namecard g-${current.gender} ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''} ${riseId === current.id ? 'rise' : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
