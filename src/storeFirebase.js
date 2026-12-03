@@ -228,7 +228,10 @@ export class FirebaseStore {
     return onSnapshot(this.roomRef(), (snap) => {
       if (!snap.exists()) return
       this.room = { code: this.session.roomCode, ...snap.data() }
-      const parentNames = Object.values(this.room.parents || {}).map((p) => p.name)
+      // Order by parentUids (creator first) so both phones show the same pair order.
+      const parents = this.room.parents || {}
+      const uids = (this.room.parentUids || []).filter((u) => parents[u])
+      const parentNames = (uids.length ? uids.map((u) => parents[u]) : Object.values(parents)).map((p) => p.name)
       const customNames = Object.values(this.room.customNames || {})
       cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames, customNames })
     })
