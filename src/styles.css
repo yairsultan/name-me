@@ -213,7 +213,8 @@ input { font-family: inherit; }
 .mrow .heart svg { width: 18px; height: 18px; }
 .mrow .nm { font-family: 'Fredoka', 'Frank Ruhl Libre', serif; font-weight: 600; font-size: 22px; }
 .mrow .mm { font-size: 11.5px; color: var(--ink-soft); margin-top: 1px; }
-.mrow .when { margin-inline-start: auto; font-size: 10.5px; color: var(--ink-soft); text-align: center; line-height: 1.4; }
+.mrow .when { margin-inline-start: auto; font-size: 10.5px; color: var(--ink-soft); text-align: center; line-height: 1.4; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.unlike { font-size: 13px; color: var(--ink-soft); width: 28px; height: 28px; border-radius: 50%; background: var(--sand); display: flex; align-items: center; justify-content: center; }
 .newbadge { font-size: 10px; background: var(--sage); color: #fff; border-radius: 99px; padding: 2px 8px; font-weight: 700; vertical-align: middle; }
 .empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ink-soft); text-align: center; padding: 30px; gap: 8px; }
 .empty .big { font-size: 42px; }

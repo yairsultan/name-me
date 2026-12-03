@@ -8,6 +8,7 @@ import Admin from './screens/Admin.jsx'
 const ADMIN_EMAIL = 'yair.sultanv@gmail.com'
 import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
+import Liked from './screens/Liked.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
 import { IconDeck, IconHeart, IconStar, IconLeave } from './components/icons.jsx'
 
@@ -139,6 +140,8 @@ export default function App() {
           room={room}
           session={session}
         />
+      ) : tab === 'liked' ? (
+        <Liked store={store} names={allNames} />
       ) : (
         <Matches matches={matchNames} />
       )}
@@ -150,6 +153,9 @@ export default function App() {
         <button className={`ni ${tab === 'matches' ? 'on' : ''}`} onClick={() => setTab('matches')}>
           <IconHeart />התאמות
           {matches.length > 0 && <span className="badge">{matches.length}</span>}
+        </button>
+        <button className={`ni ${tab === 'liked' ? 'on' : ''}`} onClick={() => setTab('liked')}>
+          <IconStar />אהבתי
         </button>
       </nav>
 
