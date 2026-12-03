@@ -136,10 +136,12 @@ export default function Deck({ store, names, room, session }) {
         )}
       </div>
 
+      {/* RTL note: first child renders rightmost. Like first = heart on the right,
+          pass last = X on the left, matching Tinder's button order. */}
       <div className="actions">
-        <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
-        <button className="abtn" style={{ width: 52, height: 52, fontSize: 18 }} aria-label="פילטרים" onClick={() => setShowFilters(true)}>☰</button>
         <button className="abtn like" aria-label="אהבתי" onClick={() => decide('like')} disabled={!current}>♥</button>
+        <button className="abtn" style={{ width: 52, height: 52, fontSize: 18 }} aria-label="פילטרים" onClick={() => setShowFilters(true)}>☰</button>
+        <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
 
       {showFilters && (
