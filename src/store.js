@@ -88,7 +88,8 @@ class LocalStore {
   _roomState() {
     const filters = JSON.parse(localStorage.getItem('yesh-shem:local-filters') || 'null') || { tiers: [1, 2, 3, 4], gender: 'all' }
     const customNames = JSON.parse(localStorage.getItem('yesh-shem:local-custom') || '[]')
-    return { filters, parentNames: [this.myName], customNames }
+    const familyName = localStorage.getItem('yesh-shem:local-familyname') || ''
+    return { filters, parentNames: [this.myName], customNames, familyName }
   }
 
   async addName(entry) {
@@ -100,6 +101,12 @@ class LocalStore {
 
   async setFilters(filters) {
     localStorage.setItem('yesh-shem:local-filters', JSON.stringify(filters))
+    this._roomListeners.forEach((cb) => cb(this._roomState()))
+  }
+
+  async setFamilyName(familyName) {
+    if (familyName) localStorage.setItem('yesh-shem:local-familyname', familyName)
+    else localStorage.removeItem('yesh-shem:local-familyname')
     this._roomListeners.forEach((cb) => cb(this._roomState()))
   }
 
