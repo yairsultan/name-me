@@ -241,3 +241,13 @@ input { font-family: inherit; }
   .codeline { background: rgba(0,0,0,.15); border-color: #4A5058; }
   .cta.secondary { background: var(--card); }
 }
+
+.googlebtn {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 100%; padding: 14px 18px; border-radius: 16px;
+  background: #fff; color: var(--ink); border: 1.5px solid rgba(46, 51, 59, .14);
+  font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.googlebtn:active { transform: scale(.97); }
+.googlebtn:disabled { opacity: .55; }

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createStore } from './store.js'
 import { loadNames } from './names.js'
 import Onboarding from './screens/Onboarding.jsx'
+import AuthScreen from './screens/AuthScreen.jsx'
 import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
@@ -11,6 +12,7 @@ export default function App() {
   const [store, setStore] = useState(null)
   const [names, setNames] = useState(null)
   const [fatal, setFatal] = useState(null)
+  const [authed, setAuthed] = useState(false)
   const [tab, setTab] = useState('deck')
   const [session, setSession] = useState(null)
   const [room, setRoom] = useState(null)
@@ -24,6 +26,7 @@ export default function App() {
       .then(([s, n]) => {
         setStore(s)
         setNames(n)
+        setAuthed(s.mode === 'local' || !!s.authenticated)
         setSession(s.session)
       })
       .catch((e) => setFatal(e.message || String(e)))
@@ -56,6 +59,17 @@ export default function App() {
 
   if (fatal) return <div className="app"><div className="empty"><div className="big">😕</div><div>{fatal}</div></div></div>
   if (!store || !names) return <div className="app"><div className="center-spin">טוען…</div></div>
+
+  if (store.mode === 'firebase' && !authed) {
+    return (
+      <div className="app">
+        <AuthScreen
+          store={store}
+          onDone={() => { setAuthed(true); setSession(store.session) }}
+        />
+      </div>
+    )
+  }
 
   if (!session) {
     return (

@@ -1,10 +1,13 @@
-// Firebase backend: anonymous auth + Firestore.
+// Firebase backend: Google sign-in + Firestore.
 // Rooms are keyed by a short human code; swipes are keyed `${uid}_${nameId}` so a
 // decision never changes identity when the name pool grows - new names simply
 // appear as unseen, and nobody ever re-swipes a name they already answered.
 
 import { initializeApp } from 'firebase/app'
-import { getAuth, signInAnonymously } from 'firebase/auth'
+import {
+  getAuth, onAuthStateChanged, GoogleAuthProvider,
+  signInWithPopup, signInWithRedirect, getRedirectResult,
+} from 'firebase/auth'
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection,
   query, onSnapshot, serverTimestamp, getDocs,
@@ -37,16 +40,48 @@ export class FirebaseStore {
     this.app = initializeApp(this.cfg)
     this.auth = getAuth(this.app)
     this.db = getFirestore(this.app)
-    await new Promise((resolve, reject) => {
-      const unsub = this.auth.onAuthStateChanged((u) => { if (u) { unsub(); resolve() } })
-      signInAnonymously(this.auth).catch(reject)
+    // Complete a redirect sign-in if the page just came back from Google.
+    try { await getRedirectResult(this.auth) } catch (e) { this.authError = e }
+    // Resolve the persisted auth state once (Firebase Auth keeps the session in
+    // IndexedDB, so a returning user is still signed in after a reload).
+    await new Promise((resolve) => {
+      const unsub = onAuthStateChanged(this.auth, () => { unsub(); resolve() })
     })
+    this.authenticated = !!this.auth.currentUser
+    if (!this.authenticated) { this.session = null; return }
     this.uid = this.auth.currentUser.uid
+    await this._resumeRoom()
+  }
+
+  async _resumeRoom() {
     this.session = loadSession()
     if (this.session && this.session.mode === 'firebase') {
       const room = await getDoc(doc(this.db, 'rooms', this.session.roomCode))
       if (!room.exists()) this.session = null
       else this.room = { code: this.session.roomCode, ...room.data() }
+    }
+  }
+
+  async signInWithGoogle() {
+    const provider = new GoogleAuthProvider()
+    try {
+      const cred = await signInWithPopup(this.auth, provider)
+      this.uid = cred.user.uid
+      this.authenticated = true
+      // Same account on a device that already had a room session: pick it back up.
+      await this._resumeRoom()
+    } catch (e) {
+      // Popups are blocked or unsupported in some embedded browsers / PWAs:
+      // fall back to a full-page redirect to Google and back.
+      if (
+        e.code === 'auth/popup-blocked' ||
+        e.code === 'auth/operation-not-supported-in-this-environment' ||
+        e.code === 'auth/web-storage-unsupported'
+      ) {
+        await signInWithRedirect(this.auth, provider)
+        return
+      }
+      throw e
     }
   }
 
