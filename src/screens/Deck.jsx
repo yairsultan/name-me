@@ -7,9 +7,11 @@ export default function Deck({ store, names, room, session }) {
   const [swipes, setSwipes] = useState(null)
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], gender: 'all' })
   const [showFilters, setShowFilters] = useState(false)
-  const [drag, setDrag] = useState(null) // {dx, active}
+  const [dragging, setDragging] = useState(false)
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
   const cardRef = useRef(null)
+  const likeStampRef = useRef(null)
+  const passStampRef = useRef(null)
   const dragState = useRef(null)
 
   useEffect(() => {
@@ -36,29 +38,41 @@ export default function Deck({ store, names, room, session }) {
     setTimeout(async () => {
       setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now() } }))
       setLeaving(null)
-      setDrag(null)
       try { await store.swipe(nameId, decision) } catch (e) { console.error('swipe failed', e) }
     }, 240)
   }
 
   // --- pointer drag ---
+  // During the gesture we move the card and fade the stamps by writing
+  // straight to the DOM; React state changes only on press/release. A
+  // setState-per-pointermove re-rendered the whole card every frame and
+  // caused the visible flicker while swiping sideways.
+  function applyDrag(dx) {
+    if (cardRef.current) cardRef.current.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`
+    if (likeStampRef.current) likeStampRef.current.style.opacity = Math.min(1, Math.max(0, dx / SWIPE_THRESHOLD))
+    if (passStampRef.current) passStampRef.current.style.opacity = Math.min(1, Math.max(0, -dx / SWIPE_THRESHOLD))
+  }
+  function clearDrag() {
+    if (cardRef.current) cardRef.current.style.transform = ''
+    if (likeStampRef.current) likeStampRef.current.style.opacity = 0
+    if (passStampRef.current) passStampRef.current.style.opacity = 0
+  }
   function onPointerDown(e) {
     if (!current || leaving) return
     cardRef.current?.setPointerCapture(e.pointerId)
-    dragState.current = { startX: e.clientX, dx: 0 }
-    setDrag({ dx: 0, active: true })
+    dragState.current = { startX: e.clientX }
+    setDragging(true)
   }
   function onPointerMove(e) {
     if (!dragState.current) return
-    const dx = e.clientX - dragState.current.startX
-    dragState.current.dx = dx
-    setDrag({ dx, active: true })
+    applyDrag(e.clientX - dragState.current.startX)
   }
-  function onPointerUp() {
+  function onPointerUp(e) {
     if (!dragState.current) return
-    const dx = dragState.current.dx
+    const dx = e.clientX - dragState.current.startX
     dragState.current = null
-    setDrag(null)
+    setDragging(false)
+    clearDrag()
     // RTL: rightward drag (positive dx) = like, matching Tinder's right-swipe
     if (dx > SWIPE_THRESHOLD) decide('like')
     else if (dx < -SWIPE_THRESHOLD) decide('pass')
@@ -82,10 +96,6 @@ export default function Deck({ store, names, room, session }) {
 
   if (!swipes) return <div className="center-spin">טוען…</div>
 
-  const dragStyle = drag ? { transform: `translateX(${drag.dx}px) rotate(${drag.dx / 18}deg)` } : undefined
-  const likeOpacity = drag ? Math.min(1, Math.max(0, drag.dx / SWIPE_THRESHOLD)) : 0
-  const passOpacity = drag ? Math.min(1, Math.max(0, -drag.dx / SWIPE_THRESHOLD)) : 0
-
   return (
     <>
       <div className="progress">
@@ -102,15 +112,14 @@ export default function Deck({ store, names, room, session }) {
         {current ? (
           <div
             ref={cardRef}
-            className={`namecard ${drag?.active ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''}`}
-            style={dragStyle}
+            className={`namecard ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
           >
-            <span className="stamp like" style={{ opacity: likeOpacity }}>אהבנו</span>
-            <span className="stamp pass" style={{ opacity: passOpacity }}>לא</span>
+            <span className="stamp like" ref={likeStampRef}>אהבנו</span>
+            <span className="stamp pass" ref={passStampRef}>לא</span>
             <div className="genderchip">{GENDER_LABELS[current.gender]}</div>
             <div className="bigname">{current.name}</div>
             <div className="popline">
