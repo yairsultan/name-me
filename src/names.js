@@ -5,6 +5,7 @@
 
 export const TIER_LABELS = { 1: 'נפוץ מאוד', 2: 'נפוץ', 3: 'בינוני', 4: 'נדיר' }
 export const GENDER_LABELS = { M: 'בן', U: 'ניטרלי' }
+export const ORDER_LABELS = { popularity: 'לפי פופולריות', random: 'אקראי', alpha: 'מא״ב עד ת״א' }
 
 let cache = null
 
@@ -32,4 +33,40 @@ export function totalInFilter(names, filters) {
   const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
   const gender = filters?.gender || 'all'
   return names.filter((n) => tiers.includes(n.popularityTier) && (gender === 'all' || n.gender === gender)).length
+}
+
+// --- display order ---
+// Seeded PRNG so "random" is stable: reshuffling mid-session would make
+// unseen cards jump around. The seed is the room code, so both parents get
+// the same shuffled order and can refer to "the card you're on".
+function hashSeed(str) {
+  let h = 1779033703
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353)
+    h = (h << 13) | (h >>> 19)
+  }
+  return h >>> 0
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function orderPool(pool, order, seedStr = '') {
+  if (order === 'alpha') return [...pool].sort((a, b) => a.name.localeCompare(b.name, 'he'))
+  if (order === 'random') {
+    const rnd = mulberry32(hashSeed(seedStr))
+    const arr = [...pool]
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1))
+      ;[arr[i], arr[j]] = [arr[j], arr[i]]
+    }
+    return arr
+  }
+  return pool // 'popularity' = source order, already sorted by CBS rank
 }

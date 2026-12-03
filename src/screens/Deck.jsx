@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { TIER_LABELS, GENDER_LABELS, filterPool, totalInFilter } from '../names.js'
+import { TIER_LABELS, GENDER_LABELS, ORDER_LABELS, filterPool, orderPool, totalInFilter } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -24,8 +24,8 @@ export default function Deck({ store, names, room, session }) {
 
   const pool = useMemo(() => {
     if (!swipes) return []
-    return filterPool(names, swipes, filters)
-  }, [names, swipes, filters])
+    return orderPool(filterPool(names, swipes, filters), filters.order || 'popularity', store.roomCode || 'local')
+  }, [names, swipes, filters, store])
 
   const total = useMemo(() => totalInFilter(names, filters), [names, filters])
   const done = total - pool.length
@@ -94,10 +94,30 @@ export default function Deck({ store, names, room, session }) {
     store.setFilters(next).catch(console.error)
   }
 
+  function setOrder(order) {
+    const next = { ...filters, order }
+    setFilters(next)
+    store.setFilters(next).catch(console.error)
+  }
+
   if (!swipes) return <div className="center-spin">טוען…</div>
 
   return (
     <>
+      {done === 0 && current && (
+        <div className="orderpick">
+          <span className="orderpick-label">סדר הצגה:</span>
+          {Object.entries(ORDER_LABELS).map(([key, label]) => (
+            <button
+              key={key}
+              className={`fchip ${(filters.order || 'popularity') === key ? 'on2' : ''}`}
+              onClick={() => setOrder(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="progress">
         <div className="track"><div className="fill" style={{ width: total ? `${(done / total) * 100}%` : 0 }} /></div>
         <div className="label">
@@ -165,6 +185,16 @@ export default function Deck({ store, names, room, session }) {
                 {[1, 2, 3, 4].map((t) => (
                   <button key={t} className={`fchip ${filters.tiers.includes(t) ? 'on' : ''}`} onClick={() => toggleTier(t)}>
                     {TIER_LABELS[t]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="fgroup">
+              <div className="fl">סדר הצגה</div>
+              <div className="fchips">
+                {Object.entries(ORDER_LABELS).map(([key, label]) => (
+                  <button key={key} className={`fchip ${(filters.order || 'popularity') === key ? 'on2' : ''}`} onClick={() => setOrder(key)}>
+                    {label}
                   </button>
                 ))}
               </div>
