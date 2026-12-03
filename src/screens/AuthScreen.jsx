@@ -7,11 +7,24 @@ const ERRS = {
   'auth/unauthorized-domain': 'הדומיין של האתר עוד לא אושר ב-Firebase',
   'auth/network-request-failed': 'בעיית רשת - בדקו את החיבור',
   'auth/too-many-requests': 'יותר מדי נסיונות. נסו שוב עוד כמה דקות',
+  'auth/admin-restricted-operation': 'כניסת האורחים לא זמינה כרגע',
 }
 
 export default function AuthScreen({ store, onDone }) {
   const [err, setErr] = useState(store.authError ? (ERRS[store.authError.code] || 'ההתחברות לא הושלמה, נסו שוב') : '')
   const [busy, setBusy] = useState(false)
+  const [busyGuest, setBusyGuest] = useState(false)
+
+  async function submitGuest() {
+    setBusyGuest(true); setErr('')
+    try {
+      await store.signInAsGuest()
+      onDone()
+    } catch (e) {
+      setErr(ERRS[e.code] || 'הכניסה לא הושלמה, נסו שוב')
+      setBusyGuest(false)
+    }
+  }
 
   async function submit() {
     setBusy(true); setErr('')
@@ -46,7 +59,11 @@ export default function AuthScreen({ store, onDone }) {
           <IconGoogle />
           {busy ? 'מתחבר…' : 'התחברות עם גוגל'}
         </button>
-        <div className="fine">החשבון משמש רק לשמירת ההתקדמות שלכם ולחיבור בין שני הטלפונים.</div>
+        <div className="orline">או</div>
+        <button className="cta secondary" style={{ width: '100%' }} disabled={busy} onClick={submitGuest}>
+          {busyGuest ? 'נכנס…' : 'כניסה כאורח'}
+        </button>
+        <div className="fine">החשבון משמש רק לשמירת ההתקדמות שלכם ולחיבור בין שני הטלפונים.<br />בכניסת אורח ההתקדמות קשורה למכשיר הזה בלבד.</div>
       </div>
 
       {err && <div className="err">{err}</div>}

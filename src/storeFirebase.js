@@ -7,6 +7,7 @@ import { initializeApp } from 'firebase/app'
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider,
   signInWithPopup, signInWithRedirect, getRedirectResult,
+  signInAnonymously,
 } from 'firebase/auth'
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection,
@@ -60,6 +61,14 @@ export class FirebaseStore {
       if (!room.exists()) this.session = null
       else this.room = { code: this.session.roomCode, ...room.data() }
     }
+  }
+
+  // Guest entry: anonymous Firebase account tied to this device's storage.
+  async signInAsGuest() {
+    const cred = await signInAnonymously(this.auth)
+    this.uid = cred.user.uid
+    this.authenticated = true
+    await this._resumeRoom()
   }
 
   async signInWithGoogle() {
