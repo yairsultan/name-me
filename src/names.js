@@ -38,7 +38,11 @@ export async function loadNames() {
 export function matchesFilters(n, filters) {
   const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
   const gender = filters?.gender || 'all'
-  if (gender !== 'all' && n.gender !== gender) return false
+  // Legacy 'all' predates girl names in the pool and showed boys+neutral;
+  // keep that meaning so existing rooms see no change. 'surprise' = everything.
+  if (gender === 'all' || gender === 'boys') { if (n.gender === 'F') return false }
+  else if (gender === 'girls') { if (n.gender === 'M') return false }
+  else if (gender !== 'surprise' && n.gender !== gender) return false
   if (n.custom === true) return true
   if (!tiers.includes(n.popularityTier)) return false
   const styles = filters?.styles || []
