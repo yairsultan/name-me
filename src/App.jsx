@@ -10,7 +10,8 @@ import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
-import { IconDeck, IconHeart, IconStar, IconLeave } from './components/icons.jsx'
+import { IconDeck, IconHeart, IconStar, IconLeave, IconWhatsApp } from './components/icons.jsx'
+import { whatsappShareUrl } from './invite.js'
 
 export default function App() {
   const [store, setStore] = useState(null)
@@ -133,6 +134,9 @@ export default function App() {
       {store.mode === 'firebase' && !store.partnerJoined && (
         <div className="waiting">
           ממתינים שבן/בת הזוג יצטרפו עם הקוד <b>{store.roomCode}</b> - אפשר כבר להתחיל לגלול
+          <a className="waitshare" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer">
+            <IconWhatsApp size={13} /> שיתוף ההזמנה
+          </a>
         </div>
       )}
 
