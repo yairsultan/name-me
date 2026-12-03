@@ -5,6 +5,8 @@
 
 export const TIER_LABELS = { 1: 'נפוץ מאוד', 2: 'נפוץ', 3: 'בינוני', 4: 'נדיר' }
 export const GENDER_LABELS = { M: 'בן', U: 'ניטרלי' }
+export const STYLES = ['מקראי', 'מודרני', 'בינלאומי', 'טבע', 'נוסטלגי']
+export const SYL_OPTIONS = [{ key: 1, label: 'הברה אחת' }, { key: 2, label: '2 הברות' }, { key: 3, label: '3 ויותר' }]
 export const ORDER_LABELS = { popularity: 'לפי פופולריות', random: 'אקראי', alpha: 'מא״ב עד ת״א' }
 
 let cache = null
@@ -14,25 +16,40 @@ export async function loadNames() {
   const res = await fetch('./names.json', { cache: 'no-store' })
   if (!res.ok) throw new Error('לא הצלחנו לטעון את מאגר השמות')
   const data = await res.json()
-  cache = data.names
+  // Authored metadata: syllable count + style tags (public/name-meta.json).
+  let meta = {}
+  try {
+    const mres = await fetch('./name-meta.json', { cache: 'no-store' })
+    if (mres.ok) meta = await mres.json()
+  } catch { /* metadata is optional; filters just match nothing extra */ }
+  cache = data.names.map((n) => ({ ...n, syl: meta[n.id]?.syl || 0, styles: meta[n.id]?.styles || [] }))
   return cache
 }
 
-export function filterPool(names, swipes, filters) {
+// One matcher for pool and totals. Names the parents typed in are exempt from
+// everything except gender: they have no CBS tier or authored tags, and the
+// parent who typed one clearly wants to see it.
+export function matchesFilters(n, filters) {
   const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
   const gender = filters?.gender || 'all'
-  return names.filter((n) => {
-    if (swipes[n.id]) return false
-    if (n.custom !== true && !tiers.includes(n.popularityTier)) return false
-    if (gender !== 'all' && n.gender !== gender) return false
-    return true
-  })
+  if (gender !== 'all' && n.gender !== gender) return false
+  if (n.custom === true) return true
+  if (!tiers.includes(n.popularityTier)) return false
+  const styles = filters?.styles || []
+  if (styles.length && !n.styles.some((x) => styles.includes(x))) return false
+  const syl = filters?.syl || []
+  if (syl.length && !syl.includes(Math.min(n.syl, 3))) return false
+  const letters = filters?.letters || []
+  if (letters.length && !letters.includes(n.letter)) return false
+  return true
+}
+
+export function filterPool(names, swipes, filters) {
+  return names.filter((n) => !swipes[n.id] && matchesFilters(n, filters))
 }
 
 export function totalInFilter(names, filters) {
-  const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
-  const gender = filters?.gender || 'all'
-  return names.filter((n) => (n.custom === true || tiers.includes(n.popularityTier)) && (gender === 'all' || n.gender === gender)).length
+  return names.filter((n) => matchesFilters(n, filters)).length
 }
 
 // --- display order ---

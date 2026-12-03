@@ -277,3 +277,9 @@ input { font-family: inherit; }
 
 .addname { align-self: center; margin: 2px 0 10px; font-size: 13px; font-weight: 600; color: var(--terra); background: var(--terra-soft); border-radius: 99px; padding: 8px 18px; }
 .adderr { color: #B3402A; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+.styletags { display: flex; gap: 6px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+.styletags span { font-size: 12px; font-weight: 600; color: var(--ink-soft); background: var(--sand); border-radius: 99px; padding: 4px 11px; }
+.sheet-scroll { max-height: 82vh; overflow-y: auto; }
+.fchips.letters .fchip { padding: 8px 0; width: 38px; text-align: center; }
+.clearlink { margin-top: 8px; font-size: 12.5px; color: var(--terra); font-weight: 600; text-decoration: underline; }
