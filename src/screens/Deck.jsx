@@ -132,7 +132,7 @@ export default function Deck({ store, names, room, session }) {
         {current ? (
           <div
             ref={cardRef}
-            className={`namecard ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''}`}
+            className={`namecard g-${current.gender} ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
