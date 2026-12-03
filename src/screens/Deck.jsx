@@ -39,6 +39,8 @@ export default function Deck({ store, names, room, session }) {
   const [addGender, setAddGender] = useState('M')
   const [addError, setAddError] = useState('')
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
+  const [frozenBack, setFrozenBack] = useState(null) // back card content during the swap
+  const unfreezeTimer = useRef(null)
   const cardRef = useRef(null)
   const likeStampRef = useRef(null)
   const passStampRef = useRef(null)
@@ -65,11 +67,21 @@ export default function Deck({ store, names, room, session }) {
 
   function decide(decision) {
     if (!current || leaving) return
+    // Freeze the back card on the current next-up name. Without this, the
+    // moment the exiting card becomes the new front card, the back card
+    // pops to the name after it - and since the back card is the stationary
+    // one during the slide-in, the eye reads that as the name jumping.
+    setFrozenBack(pool[1] || null)
     setLeaving(decision === 'like' ? 'right' : 'left')
     const nameId = current.id
     setTimeout(async () => {
       setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now() } }))
       setLeaving(null)
+      // Unfreeze only after the new front card's slide-in transition (.28s)
+      // has finished, so the back card's content change happens fully
+      // covered behind it.
+      clearTimeout(unfreezeTimer.current)
+      unfreezeTimer.current = setTimeout(() => setFrozenBack(null), 300)
       try { await store.swipe(nameId, decision) } catch (e) { console.error('swipe failed', e) }
     }, 240)
   }
@@ -188,11 +200,11 @@ export default function Deck({ store, names, room, session }) {
 
       <div className="deck">
         {pool.length > 2 && <div className="backcard b1" />}
-        {pool.length > 1 && (
-          <div className={`backcard b2 g-${pool[1].gender}`}>
-            <CardFace entry={pool[1]} />
+        {(() => { const back = frozenBack || pool[1]; return back && (
+          <div className={`backcard b2 g-${back.gender}`}>
+            <CardFace entry={back} />
           </div>
-        )}
+        ) })()}
         {current ? (
           <div
             ref={cardRef}
