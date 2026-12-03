@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { TIER_LABELS, GENDER_LABELS, ORDER_LABELS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
+import { TIER_LABELS, GENDER_LABELS, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -30,6 +30,8 @@ export default function Deck({ store, names, room, session }) {
     if (!swipes) return []
     return orderPool(filterPool(names, swipes, filters), filters.order || 'popularity', store.roomCode || 'local')
   }, [names, swipes, filters, store])
+
+  const letters = useMemo(() => [...new Set(names.filter((n) => !n.custom).map((n) => n.letter))].sort((a, b) => a.localeCompare(b, 'he')), [names])
 
   const total = useMemo(() => totalInFilter(names, filters), [names, filters])
   const done = total - pool.length
@@ -112,6 +114,20 @@ export default function Deck({ store, names, room, session }) {
     }
   }
 
+  function toggleIn(key, value) {
+    const cur = filters[key] || []
+    const arr = cur.includes(value) ? cur.filter((x) => x !== value) : [...cur, value]
+    const next = { ...filters, [key]: arr }
+    setFilters(next)
+    store.setFilters(next).catch(console.error)
+  }
+
+  function clearExtra() {
+    const next = { ...filters, styles: [], syl: [], letters: [] }
+    setFilters(next)
+    store.setFilters(next).catch(console.error)
+  }
+
   function setOrder(order) {
     const next = { ...filters, order }
     setFilters(next)
@@ -169,6 +185,9 @@ export default function Deck({ store, names, room, session }) {
                 ))}
               </span>
             </div>)}
+            {!current.custom && current.styles?.length > 0 && (
+              <div className="styletags">{current.styles.map((st) => <span key={st}>{st}</span>)}</div>
+            )}
             <div className="cardspacer" />
             <div className="popfact">
               {current.custom ? 'נוסף ידנית לחבילה' : <>מקום <b>#{current.popularityRank}</b> · {current.born2024.toLocaleString('he-IL')} תינוקות ב-2024</>}
@@ -219,7 +238,7 @@ export default function Deck({ store, names, room, session }) {
       {showFilters && (
         <>
           <div className="sheet-back" onClick={() => setShowFilters(false)} />
-          <div className="sheet">
+          <div className="sheet sheet-scroll">
             <h2>סינון השמות</h2>
             <div className="sub">הפילטרים משותפים לשני ההורים</div>
             <div className="fgroup">
@@ -231,6 +250,33 @@ export default function Deck({ store, names, room, session }) {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="fgroup">
+              <div className="fl">סגנון</div>
+              <div className="fchips">
+                {STYLES.map((st) => (
+                  <button key={st} className={`fchip ${(filters.styles || []).includes(st) ? 'on' : ''}`} onClick={() => toggleIn('styles', st)}>{st}</button>
+                ))}
+              </div>
+            </div>
+            <div className="fgroup">
+              <div className="fl">אורך</div>
+              <div className="fchips">
+                {SYL_OPTIONS.map((o) => (
+                  <button key={o.key} className={`fchip ${(filters.syl || []).includes(o.key) ? 'on' : ''}`} onClick={() => toggleIn('syl', o.key)}>{o.label}</button>
+                ))}
+              </div>
+            </div>
+            <div className="fgroup">
+              <div className="fl">אות ראשונה</div>
+              <div className="fchips letters">
+                {letters.map((l) => (
+                  <button key={l} className={`fchip ${(filters.letters || []).includes(l) ? 'on' : ''}`} onClick={() => toggleIn('letters', l)}>{l}</button>
+                ))}
+              </div>
+              {((filters.styles || []).length + (filters.syl || []).length + (filters.letters || []).length) > 0 && (
+                <button className="clearlink" onClick={clearExtra}>ניקוי סגנון, אורך ואות</button>
+              )}
             </div>
             <div className="fgroup">
               <div className="fl">סדר הצגה</div>
