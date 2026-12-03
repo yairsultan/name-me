@@ -269,3 +269,8 @@ input { font-family: inherit; }
 .orderpick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 20px 0; }
 .orderpick-label { font-size: 12px; color: var(--ink-soft); font-weight: 600; margin-inline-end: 2px; }
 .orderpick .fchip { padding: 6px 12px; font-size: 12.5px; }
+
+/* Gender accents: same card language, distinct accent. Boys keep terracotta;
+   neutral names re-point the accent variables to sage within the card. */
+.namecard.g-U { --terra: var(--sage); --terra-soft: var(--sage-soft); --terra-dark: #5E6E54; }
+.backcard.b1, .backcard.b2 { border-top: 6px solid var(--sand); }
