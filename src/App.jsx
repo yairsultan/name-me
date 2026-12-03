@@ -9,7 +9,7 @@ const ADMIN_EMAIL = 'yair.sultanv@gmail.com'
 import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
-import { IconDeck, IconHeart, IconStar } from './components/icons.jsx'
+import { IconDeck, IconHeart, IconStar, IconLeave } from './components/icons.jsx'
 
 export default function App() {
   const [store, setStore] = useState(null)
@@ -21,6 +21,8 @@ export default function App() {
   const [room, setRoom] = useState(null)
   const [matches, setMatches] = useState([])
   const [celebration, setCelebration] = useState(null)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [codeCopied, setCodeCopied] = useState(false)
   const seenMatchIds = useRef(new Set())
   const matchesReady = useRef(false)
 
@@ -117,7 +119,7 @@ export default function App() {
           {isAdmin && (
             <button className="iconbtn" title="ניהול" onClick={() => setTab('admin')}>⚙</button>
           )}
-          <button className="iconbtn" title="יציאה מהזוג" onClick={async () => { await store.leave(); setSession(null); setTab('deck') }}>⎋</button>
+          <button className="iconbtn ghost" title="יציאה מהזוג" onClick={() => setConfirmLeave(true)}><IconLeave /></button>
         </div>
       </header>
 
@@ -158,6 +160,32 @@ export default function App() {
           onClose={() => setCelebration(null)}
           onGoMatches={() => { setCelebration(null); setTab('matches') }}
         />
+      )}
+      {confirmLeave && (
+        <>
+          <div className="sheet-back" onClick={() => { setConfirmLeave(false); setCodeCopied(false) }} />
+          <div className="sheet">
+            <h2>יוצאים מהזוג?</h2>
+            <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>
+              ההתקדמות שלכם נשמרת - כל ההחלקות וההתאמות יחכו לכם כאן.
+              כדי לחזור, פשוט נכנסים שוב עם קוד החדר:
+            </div>
+            <button
+              className="leavecode"
+              onClick={async () => {
+                try { await navigator.clipboard.writeText(store.roomCode || '') } catch { /* clipboard blocked - the code is still on screen */ }
+                setCodeCopied(true)
+              }}
+            >{store.roomCode}</button>
+            <div className="leavehint">{codeCopied ? 'הקוד הועתק ✓' : 'הקישו על הקוד להעתקה'}</div>
+            <button className="cta" style={{ margin: '6px 0 0', width: '100%' }} onClick={() => { setConfirmLeave(false); setCodeCopied(false) }}>נשארים</button>
+            <button
+              className="cta secondary"
+              style={{ margin: '10px 0 0', width: '100%' }}
+              onClick={async () => { await store.leave(); setConfirmLeave(false); setCodeCopied(false); setSession(null); setTab('deck') }}
+            >יוצאים</button>
+          </div>
+        </>
       )}
     </div>
   )
