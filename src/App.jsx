@@ -20,6 +20,8 @@ export default function App() {
   const [tab, setTab] = useState('deck') // deck | matches | admin
   const [session, setSession] = useState(null)
   const [room, setRoom] = useState(null)
+  // Join link from a WhatsApp invite (?code=GX-3450): pre-fills the join form.
+  const [initialCode] = useState(() => new URLSearchParams(window.location.search).get('code')?.toUpperCase() || '')
   const [matches, setMatches] = useState([])
   const [celebration, setCelebration] = useState(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
@@ -89,6 +91,7 @@ export default function App() {
       <div className="app">
         <Onboarding
           store={store}
+          initialCode={initialCode}
           onDone={() => setSession(store.session)}
         />
       </div>
