@@ -22,7 +22,13 @@ export async function loadNames() {
     const mres = await fetch('./name-meta.json', { cache: 'no-store' })
     if (mres.ok) meta = await mres.json()
   } catch { /* metadata is optional; filters just match nothing extra */ }
-  cache = data.names.map((n) => ({ ...n, syl: meta[n.id]?.syl || 0, styles: meta[n.id]?.styles || [] }))
+  // Authored meaning + fun fact (public/name-about.json), only where known.
+  let about = {}
+  try {
+    const ares = await fetch('./name-about.json', { cache: 'no-store' })
+    if (ares.ok) about = await ares.json()
+  } catch { /* optional */ }
+  cache = data.names.map((n) => ({ ...n, syl: meta[n.id]?.syl || 0, styles: meta[n.id]?.styles || [], about: about[n.id] || null }))
   return cache
 }
 

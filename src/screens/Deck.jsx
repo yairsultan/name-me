@@ -8,6 +8,7 @@ export default function Deck({ store, names, room, session }) {
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], gender: 'all' })
   const [showFilters, setShowFilters] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
   const [addText, setAddText] = useState('')
   const [addGender, setAddGender] = useState('M')
@@ -192,6 +193,13 @@ export default function Deck({ store, names, room, session }) {
             <div className="popfact">
               {current.custom ? 'נוסף ידנית לחבילה' : <>מקום <b>#{current.popularityRank}</b> · {current.born2024.toLocaleString('he-IL')} תינוקות ב-2024</>}
             </div>
+            {current.about && (
+              <button
+                className="aboutbtn"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => setShowAbout(true)}
+              >על השם</button>
+            )}
             <div className="swipehint" style={{ marginTop: 12 }}>החליקו ימינה לאהוב · שמאלה לדלג</div>
           </div>
         ) : (
@@ -210,6 +218,25 @@ export default function Deck({ store, names, room, session }) {
         <button className="abtn" style={{ width: 52, height: 52, fontSize: 18 }} aria-label="פילטרים" onClick={() => setShowFilters(true)}>☰</button>
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
+
+      {showAbout && current?.about && (
+        <>
+          <div className="sheet-back" onClick={() => setShowAbout(false)} />
+          <div className="sheet">
+            <h2 className="serif">{current.name}</h2>
+            <div className="aboutlabel">משמעות</div>
+            <div className="abouttext">{current.about.m}</div>
+            {current.about.f && (
+              <>
+                <div className="aboutlabel">הידעת?</div>
+                <div className="abouttext">{current.about.f}</div>
+              </>
+            )}
+            <div className="sub" style={{ marginTop: 12 }}>הטקסט נכתב ידנית ועשוי להכיל אי דיוקים</div>
+            <button className="cta" style={{ margin: '10px 0 0', width: '100%' }} onClick={() => setShowAbout(false)}>סגירה</button>
+          </div>
+        </>
+      )}
 
       <button className="addname" onClick={() => setShowAdd(true)}>＋ הוספת שם משלכם</button>
 
