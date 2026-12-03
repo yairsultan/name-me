@@ -83,15 +83,6 @@ function hashSeed(str) {
   return h >>> 0
 }
 
-function mulberry32(a) {
-  return function () {
-    a |= 0; a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
 export function normalizeName(s) {
   // strip nikud/cantillation and punctuation so 'דָּוִד' and 'דוד' compare equal
   return s.replace(/[\u0591-\u05C7]/g, '').replace(/[\s"'\u05F3\u05F4-]/g, '').trim()
@@ -117,13 +108,11 @@ export function orderPool(pool, order, seedStr = '') {
 function orderRest(pool, order, seedStr) {
   if (order === 'alpha') return [...pool].sort((a, b) => a.name.localeCompare(b.name, 'he'))
   if (order === 'random') {
-    const rnd = mulberry32(hashSeed(seedStr))
-    const arr = [...pool]
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1))
-      ;[arr[i], arr[j]] = [arr[j], arr[i]]
-    }
-    return arr
+    // Sort by a per-name hash key instead of shuffling: a Fisher-Yates
+    // shuffle of the *filtered* pool changes completely when a swiped card
+    // is removed, so the pre-rendered back card was not the card that came
+    // up next. Hash keys keep every unseen card's relative order fixed.
+    return [...pool].sort((a, b) => hashSeed(seedStr + '|' + a.id) - hashSeed(seedStr + '|' + b.id))
   }
   return pool // 'popularity' = source order, already sorted by CBS rank
 }
