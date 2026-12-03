@@ -37,6 +37,12 @@ input { font-family: inherit; }
   padding: calc(10px + env(safe-area-inset-top)) 20px 6px;
 }
 .logo { font-family: 'Frank Ruhl Libre', serif; font-weight: 900; font-size: 26px; color: var(--terra); }
+.couple {
+  font-size: 13px; font-weight: 700; color: var(--terra);
+  background: var(--terra-soft); border-radius: 99px; padding: 6px 14px;
+  max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.appbtns { display: flex; gap: 8px; }
 .iconbtn {
   width: 40px; height: 40px; border-radius: 50%; background: var(--card);
   display: flex; align-items: center; justify-content: center;

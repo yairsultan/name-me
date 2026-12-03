@@ -103,10 +103,15 @@ export default function App() {
     <div className="app">
       <header className="appbar">
         <div className="logo">יש שם!</div>
-        {isAdmin && (
-          <button className="iconbtn" title="ניהול" onClick={() => setTab('admin')}>⚙</button>
+        {room?.parentNames?.length > 0 && (
+          <div className="couple" title="בני הזוג בחדר">{room.parentNames.join(' & ')}</div>
         )}
-        <button className="iconbtn" title="יציאה מהזוג" onClick={async () => { await store.leave(); setSession(null); setTab('deck') }}>⎋</button>
+        <div className="appbtns">
+          {isAdmin && (
+            <button className="iconbtn" title="ניהול" onClick={() => setTab('admin')}>⚙</button>
+          )}
+          <button className="iconbtn" title="יציאה מהזוג" onClick={async () => { await store.leave(); setSession(null); setTab('deck') }}>⎋</button>
+        </div>
       </header>
 
       {store.mode === 'local' && (
