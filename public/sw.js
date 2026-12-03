@@ -1,4 +1,4 @@
-const CACHE = 'yesh-shem-v2'
+const CACHE = 'yesh-shem-v3'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (e) => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
   if (e.request.method !== 'GET') return
   // Data and config always go to the network first so updates appear without a deploy dance.
-  if (url.pathname.endsWith('names.json') || url.pathname.endsWith('firebase-config.json')) {
+  if (/\/(names|name-about|name-meta|firebase-config)\.json$/.test(url.pathname)) {
     e.respondWith(fetch(e.request).catch(() => caches.match(e.request)))
     return
   }
