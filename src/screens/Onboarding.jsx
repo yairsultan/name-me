@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
-import { HeartPlain } from '../components/icons.jsx'
+import { HeartPlain, IconWhatsApp } from '../components/icons.jsx'
 
-export default function Onboarding({ store, onDone }) {
+export default function Onboarding({ store, onDone, initialCode }) {
   const [name, setName] = useState('')
-  const [mode, setMode] = useState('choose') // choose | created | join
+  const [mode, setMode] = useState(initialCode ? 'join' : 'choose') // choose | created | join
   const [code, setCode] = useState('')
-  const [joinCode, setJoinCode] = useState('')
+  const [joinCode, setJoinCode] = useState(initialCode || '')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -66,20 +66,30 @@ export default function Onboarding({ store, onDone }) {
         <button className="cta" disabled={busy} onClick={handleCreate}>מתחילים לגלול</button>
       )}
 
-      {mode === 'created' && (
+      {mode === 'created' && (() => {
+        // Direct join link: the partner opens it and the code is pre-filled.
+        const joinUrl = `${window.location.origin}${window.location.pathname}?code=${code}`
+        const shareText = `יש שם! טינדר לשמות לתינוק 🙂\nמחליקים ימינה על שמות שאוהבים, וכששנינו אוהבים את אותו שם - יש שם!\nמצטרפים אליי כאן: ${joinUrl}`
+        return (
         <div className="panel">
           <h3>הזמינו את בן/בת הזוג:</h3>
           <div className="codeline">
             <span className="code">{code}</span>
-            <button
-              className="copybtn"
-              onClick={() => navigator.clipboard?.writeText(`בואו נבחר שם לתינוק ביחד! כנסו ליש שם! והזינו את הקוד: ${code}`)}
-            >העתקת הזמנה ⧉</button>
+            <div className="codebtns">
+              <button
+                className="copybtn"
+                onClick={() => navigator.clipboard?.writeText(shareText)}
+              >העתקת הזמנה ⧉</button>
+              <a className="sharebtn" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer">
+                <IconWhatsApp size={14} /> שיתוף בוואטסאפ
+              </a>
+            </div>
           </div>
-          <div className="fine">שלחו את הקוד בוואטסאפ. אפשר להתחיל לגלול כבר עכשיו.</div>
+          <div className="fine">שולחים בוואטסאפ - הקישור כבר מכיל את הקוד. אפשר להתחיל לגלול כבר עכשיו.</div>
           <button className="cta" style={{ margin: '14px 0 0', width: '100%' }} onClick={onDone}>מתחילים לגלול</button>
         </div>
-      )}
+        )
+      })()}
 
       {mode === 'join' && (
         <div className="panel">
