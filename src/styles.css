@@ -265,3 +265,7 @@ input { font-family: inherit; }
 .adminroom-head .code { font-weight: 800; letter-spacing: 2px; direction: ltr; }
 .admingroup { font-size: 13px; line-height: 1.7; margin-bottom: 4px; }
 .admingroup b { color: var(--terra); }
+
+.orderpick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 20px 0; }
+.orderpick-label { font-size: 12px; color: var(--ink-soft); font-weight: 600; margin-inline-end: 2px; }
+.orderpick .fchip { padding: 6px 12px; font-size: 12.5px; }
