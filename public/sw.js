@@ -1,4 +1,4 @@
-const CACHE = 'yesh-shem-v1'
+const CACHE = 'yesh-shem-v2'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (e) => {
@@ -23,6 +23,19 @@ self.addEventListener('fetch', (e) => {
   }
   // Never cache Firestore / auth traffic.
   if (/googleapis|firebase|gstatic/.test(url.host)) return
+  // Navigations (index.html): network first so a new deploy reaches installed
+  // copies; fall back to the cached shell only when offline.
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).then((res) => {
+        const copy = res.clone()
+        caches.open(CACHE).then((c) => c.put('./index.html', copy))
+        return res
+      }).catch(() => caches.match('./index.html'))
+    )
+    return
+  }
+  // Hashed assets are immutable: cache first.
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
       const copy = res.clone()
