@@ -86,6 +86,34 @@ export class FirebaseStore {
   }
 
   get myName() { return this.session?.myName || '' }
+
+  get authEmail() { return this.auth?.currentUser?.email || '' }
+
+  // Admin read path: the Firestore rules grant the admin email read access to
+  // every room's swipes/matches; this just aggregates them for the admin screen.
+  async adminListRooms() {
+    const roomsSnap = await getDocs(query(collection(this.db, 'rooms')))
+    const rooms = []
+    for (const d of roomsSnap.docs) {
+      const data = d.data()
+      const swipesSnap = await getDocs(collection(this.db, 'rooms', d.id, 'swipes'))
+      const matchesSnap = await getDocs(collection(this.db, 'rooms', d.id, 'matches'))
+      const swipes = []
+      swipesSnap.forEach((s) => swipes.push(s.data()))
+      const matches = []
+      matchesSnap.forEach((m) => matches.push(m.id))
+      rooms.push({
+        code: d.id,
+        parents: Object.values(data.parents || {}).map((p) => p.name),
+        createdAt: data.createdAt?.toMillis?.() || 0,
+        likes: swipes.filter((s) => s.decision === 'like').map((s) => ({ nameId: s.nameId, uid: s.uid })),
+        passes: swipes.filter((s) => s.decision !== 'like').length,
+        matches,
+      })
+    }
+    rooms.sort((a, b) => b.createdAt - a.createdAt)
+    return rooms
+  }
   get roomCode() { return this.session?.roomCode || null }
   get partnerJoined() {
     return !!(this.room && (this.room.parentUids || []).length >= 2)

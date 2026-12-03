@@ -3,6 +3,9 @@ import { createStore } from './store.js'
 import { loadNames } from './names.js'
 import Onboarding from './screens/Onboarding.jsx'
 import AuthScreen from './screens/AuthScreen.jsx'
+import Admin from './screens/Admin.jsx'
+
+const ADMIN_EMAIL = 'yair.sultanv@gmail.com'
 import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
@@ -13,7 +16,7 @@ export default function App() {
   const [names, setNames] = useState(null)
   const [fatal, setFatal] = useState(null)
   const [authed, setAuthed] = useState(false)
-  const [tab, setTab] = useState('deck')
+  const [tab, setTab] = useState('deck') // deck | matches | admin
   const [session, setSession] = useState(null)
   const [room, setRoom] = useState(null)
   const [matches, setMatches] = useState([])
@@ -83,11 +86,26 @@ export default function App() {
   }
 
   const celebrationName = celebration && names.find((n) => n.id === celebration.nameId)
+  const isAdmin = store.mode === 'firebase' && store.authEmail === ADMIN_EMAIL
+
+  if (tab === 'admin' && isAdmin) {
+    return (
+      <div className="app">
+        <header className="appbar">
+          <div className="logo">יש שם!</div>
+        </header>
+        <Admin store={store} names={names} onBack={() => setTab('deck')} />
+      </div>
+    )
+  }
 
   return (
     <div className="app">
       <header className="appbar">
         <div className="logo">יש שם!</div>
+        {isAdmin && (
+          <button className="iconbtn" title="ניהול" onClick={() => setTab('admin')}>⚙</button>
+        )}
         <button className="iconbtn" title="יציאה מהזוג" onClick={async () => { await store.leave(); setSession(null); setTab('deck') }}>⎋</button>
       </header>
 
