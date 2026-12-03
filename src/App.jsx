@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createStore } from './store.js'
-import { loadNames } from './names.js'
+import { loadNames, customToName } from './names.js'
 import Onboarding from './screens/Onboarding.jsx'
 import AuthScreen from './screens/AuthScreen.jsx'
 import Admin from './screens/Admin.jsx'
@@ -54,11 +54,18 @@ export default function App() {
     return () => { offMatches(); offRoom() }
   }, [store, session])
 
+  // CBS pool plus names the parents typed in (synced through the room doc).
+  const allNames = useMemo(() => {
+    if (!names) return null
+    const extra = (room?.customNames || []).map(customToName)
+    return extra.length ? [...names, ...extra] : names
+  }, [names, room])
+
   const matchNames = useMemo(() => {
-    if (!names) return []
-    const byId = Object.fromEntries(names.map((n) => [n.id, n]))
+    if (!allNames) return []
+    const byId = Object.fromEntries(allNames.map((n) => [n.id, n]))
     return matches.map((m) => ({ ...m, name: byId[m.nameId] })).filter((m) => m.name)
-  }, [matches, names])
+  }, [matches, allNames])
 
   if (fatal) return <div className="app"><div className="empty"><div className="big">😕</div><div>{fatal}</div></div></div>
   if (!store || !names) return <div className="app"><div className="center-spin">טוען…</div></div>
@@ -85,7 +92,7 @@ export default function App() {
     )
   }
 
-  const celebrationName = celebration && names.find((n) => n.id === celebration.nameId)
+  const celebrationName = celebration && allNames.find((n) => n.id === celebration.nameId)
   const isAdmin = store.mode === 'firebase' && store.authEmail === ADMIN_EMAIL
 
   if (tab === 'admin' && isAdmin) {
@@ -126,7 +133,7 @@ export default function App() {
       {tab === 'deck' ? (
         <Deck
           store={store}
-          names={names}
+          names={allNames}
           room={room}
           session={session}
         />

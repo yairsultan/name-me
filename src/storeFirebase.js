@@ -229,8 +229,17 @@ export class FirebaseStore {
       if (!snap.exists()) return
       this.room = { code: this.session.roomCode, ...snap.data() }
       const parentNames = Object.values(this.room.parents || {}).map((p) => p.name)
-      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames })
+      const customNames = Object.values(this.room.customNames || {})
+      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames, customNames })
     })
+  }
+
+  // Custom names live as a map on the room doc (customNames.<id>) rather than a
+  // new subcollection, so they need no Firestore rule changes: members may
+  // already update their room doc. Per-key dotted writes never clobber each
+  // other when both parents add names at once.
+  async addName(entry) {
+    await updateDoc(this.roomRef(), { [`customNames.${entry.id}`]: entry })
   }
 
   async setFilters(filters) {

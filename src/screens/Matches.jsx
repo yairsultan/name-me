@@ -35,7 +35,7 @@ export default function Matches({ matches }) {
                   {m.name.name}{' '}
                   {Date.now() - m.at < 24 * 3600 * 1000 && <span className="newbadge">חדש</span>}
                 </div>
-                <div className="mm">{GENDER_LABELS[m.name.gender]} · {TIER_LABELS[m.name.popularityTier]} · #{m.name.popularityRank}</div>
+                <div className="mm">{m.name.custom ? `${GENDER_LABELS[m.name.gender]} · נוסף ידנית` : `${GENDER_LABELS[m.name.gender]} · ${TIER_LABELS[m.name.popularityTier]} · #${m.name.popularityRank}`}</div>
               </div>
               <div className="when">{timeAgo(m.at)}</div>
             </div>
