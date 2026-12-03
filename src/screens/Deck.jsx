@@ -232,7 +232,11 @@ export default function Deck({ store, names, room, session }) {
                 <div className="abouttext">{current.about.f}</div>
               </>
             )}
-            <div className="sub" style={{ marginTop: 12 }}>הטקסט נכתב ידנית ועשוי להכיל אי דיוקים</div>
+            {current.about.src && (
+              <div className="aboutsrc">
+                מקור: <a href={current.about.url} target="_blank" rel="noreferrer">{current.about.src}</a>
+              </div>
+            )}
             <button className="cta" style={{ margin: '10px 0 0', width: '100%' }} onClick={() => setShowAbout(false)}>סגירה</button>
           </div>
         </>
