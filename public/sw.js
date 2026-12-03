@@ -1,8 +1,14 @@
-const CACHE = 'yesh-shem-v3'
+const CACHE = 'yesh-shem-v4'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(APP_SHELL)).then(() => self.skipWaiting()))
+  // no-cache: revalidate with the server so install never seeds a stale shell
+  // from GitHub Pages' 10-minute HTTP cache on index.html.
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(APP_SHELL.map((u) => new Request(u, { cache: 'no-cache' }))))
+      .then(() => self.skipWaiting())
+  )
 })
 
 self.addEventListener('activate', (e) => {
@@ -18,7 +24,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return
   // Data and config always go to the network first so updates appear without a deploy dance.
   if (/\/(names|name-about|name-meta|firebase-config)\.json$/.test(url.pathname)) {
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)))
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).catch(() => caches.match(e.request)))
     return
   }
   // Never cache Firestore / auth traffic.
@@ -26,8 +32,10 @@ self.addEventListener('fetch', (e) => {
   // Navigations (index.html): network first so a new deploy reaches installed
   // copies; fall back to the cached shell only when offline.
   if (e.request.mode === 'navigate') {
+    // cache: 'no-cache' forces revalidation past GitHub Pages' max-age=600 on
+    // HTML; without it this "network" fetch can return a stale cached shell.
     e.respondWith(
-      fetch(e.request).then((res) => {
+      fetch(e.request, { cache: 'no-cache' }).then((res) => {
         const copy = res.clone()
         caches.open(CACHE).then((c) => c.put('./index.html', copy))
         return res
