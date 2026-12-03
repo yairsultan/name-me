@@ -121,7 +121,6 @@ input { font-family: inherit; }
 .popfact b { color: var(--terra); }
 
 .cardspacer { flex: 1; }
-.swipehint { font-size: 11.5px; color: var(--ink-soft); padding-bottom: 4px; }
 
 /* ---------- actions ---------- */
 .actions { display: flex; justify-content: center; gap: 30px; padding: 16px 0 8px; align-items: center; }

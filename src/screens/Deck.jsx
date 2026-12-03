@@ -230,7 +230,6 @@ export default function Deck({ store, names, room, session }) {
                 onClick={() => setShowAbout(true)}
               >על השם</button>
             )}
-            <div className="swipehint" style={{ marginTop: 12 }}>החליקו ימינה לאהוב · שמאלה לדלג</div>
           </div>
         ) : (
           <div className="empty">
