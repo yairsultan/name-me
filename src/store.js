@@ -81,13 +81,26 @@ class LocalStore {
 
   onRoom(cb) {
     this._roomListeners.push(cb)
-    cb({ filters: { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames: [this.myName] })
+    cb(this._roomState())
     return () => { this._roomListeners = this._roomListeners.filter((f) => f !== cb) }
+  }
+
+  _roomState() {
+    const filters = JSON.parse(localStorage.getItem('yesh-shem:local-filters') || 'null') || { tiers: [1, 2, 3, 4], gender: 'all' }
+    const customNames = JSON.parse(localStorage.getItem('yesh-shem:local-custom') || '[]')
+    return { filters, parentNames: [this.myName], customNames }
+  }
+
+  async addName(entry) {
+    const list = JSON.parse(localStorage.getItem('yesh-shem:local-custom') || '[]')
+    list.push(entry)
+    localStorage.setItem('yesh-shem:local-custom', JSON.stringify(list))
+    this._roomListeners.forEach((cb) => cb(this._roomState()))
   }
 
   async setFilters(filters) {
     localStorage.setItem('yesh-shem:local-filters', JSON.stringify(filters))
-    this._roomListeners.forEach((cb) => cb({ filters, parentNames: [this.myName] }))
+    this._roomListeners.forEach((cb) => cb(this._roomState()))
   }
 
   async leave() {

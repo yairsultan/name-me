@@ -274,3 +274,6 @@ input { font-family: inherit; }
    neutral names re-point the accent variables to sage within the card. */
 .namecard.g-U { --terra: var(--sage); --terra-soft: var(--sage-soft); --terra-dark: #5E6E54; }
 .backcard.b1, .backcard.b2 { border-top: 6px solid var(--sand); }
+
+.addname { align-self: center; margin: 2px 0 10px; font-size: 13px; font-weight: 600; color: var(--terra); background: var(--terra-soft); border-radius: 99px; padding: 8px 18px; }
+.adderr { color: #B3402A; font-size: 13px; font-weight: 600; margin-bottom: 6px; }

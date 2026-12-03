@@ -23,7 +23,7 @@ export function filterPool(names, swipes, filters) {
   const gender = filters?.gender || 'all'
   return names.filter((n) => {
     if (swipes[n.id]) return false
-    if (!tiers.includes(n.popularityTier)) return false
+    if (n.custom !== true && !tiers.includes(n.popularityTier)) return false
     if (gender !== 'all' && n.gender !== gender) return false
     return true
   })
@@ -32,7 +32,7 @@ export function filterPool(names, swipes, filters) {
 export function totalInFilter(names, filters) {
   const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
   const gender = filters?.gender || 'all'
-  return names.filter((n) => tiers.includes(n.popularityTier) && (gender === 'all' || n.gender === gender)).length
+  return names.filter((n) => (n.custom === true || tiers.includes(n.popularityTier)) && (gender === 'all' || n.gender === gender)).length
 }
 
 // --- display order ---
@@ -57,7 +57,29 @@ function mulberry32(a) {
   }
 }
 
+export function normalizeName(s) {
+  // strip nikud/cantillation and punctuation so 'דָּוִד' and 'דוד' compare equal
+  return s.replace(/[\u0591-\u05C7]/g, '').replace(/[\s"'\u05F3\u05F4-]/g, '').trim()
+}
+
+export function makeCustomEntry(name, gender, by) {
+  const id = `c_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+  return { id, name: name.trim(), gender, by: by || '', at: Date.now() }
+}
+
+// Turn stored custom entries into pool names (same shape as the CBS names).
+export function customToName(e) {
+  return { id: e.id, name: e.name, gender: e.gender, custom: true, by: e.by, at: e.at, popularityTier: 0, popularityRank: null, born2024: 0 }
+}
+
 export function orderPool(pool, order, seedStr = '') {
+  // Names the parents typed in go first in every order, oldest first.
+  const custom = pool.filter((n) => n.custom).sort((a, b) => a.at - b.at)
+  const rest = orderRest(pool.filter((n) => !n.custom), order, seedStr)
+  return [...custom, ...rest]
+}
+
+function orderRest(pool, order, seedStr) {
   if (order === 'alpha') return [...pool].sort((a, b) => a.name.localeCompare(b.name, 'he'))
   if (order === 'random') {
     const rnd = mulberry32(hashSeed(seedStr))

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { TIER_LABELS, GENDER_LABELS, ORDER_LABELS, filterPool, orderPool, totalInFilter } from '../names.js'
+import { TIER_LABELS, GENDER_LABELS, ORDER_LABELS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -8,6 +8,10 @@ export default function Deck({ store, names, room, session }) {
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], gender: 'all' })
   const [showFilters, setShowFilters] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [showAdd, setShowAdd] = useState(false)
+  const [addText, setAddText] = useState('')
+  const [addGender, setAddGender] = useState('M')
+  const [addError, setAddError] = useState('')
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
   const cardRef = useRef(null)
   const likeStampRef = useRef(null)
@@ -94,6 +98,20 @@ export default function Deck({ store, names, room, session }) {
     store.setFilters(next).catch(console.error)
   }
 
+  async function submitAdd() {
+    const text = addText.trim()
+    if (text.length < 2 || text.length > 20) { setAddError('שם באורך 2 עד 20 תווים'); return }
+    const key = normalizeName(text)
+    if (names.some((n) => normalizeName(n.name) === key)) { setAddError('השם הזה כבר במאגר'); return }
+    try {
+      await store.addName(makeCustomEntry(text, addGender, store.myName))
+      setAddText(''); setAddError(''); setShowAdd(false)
+    } catch (e) {
+      console.error('add name failed', e)
+      setAddError('לא הצלחנו להוסיף. נסו שוב')
+    }
+  }
+
   function setOrder(order) {
     const next = { ...filters, order }
     setFilters(next)
@@ -140,8 +158,9 @@ export default function Deck({ store, names, room, session }) {
           >
             <span className="stamp like" ref={likeStampRef}>אהבנו</span>
             <span className="stamp pass" ref={passStampRef}>לא</span>
-            <div className="genderchip">{GENDER_LABELS[current.gender]}</div>
+            <div className="genderchip">{GENDER_LABELS[current.gender]}{current.custom && current.by ? ` · הוצע ע״י ${current.by}` : ''}</div>
             <div className="bigname">{current.name}</div>
+            {current.custom ? <div className="popline"><span className="poptier">שם משלכם</span></div> : (
             <div className="popline">
               <span className="poptier">{TIER_LABELS[current.popularityTier]}</span>
               <span className="popdots">
@@ -149,10 +168,10 @@ export default function Deck({ store, names, room, session }) {
                   <i key={i} className={i <= 5 - current.popularityTier ? 'on' : ''} />
                 ))}
               </span>
-            </div>
+            </div>)}
             <div className="cardspacer" />
             <div className="popfact">
-              מקום <b>#{current.popularityRank}</b> · {current.born2024.toLocaleString('he-IL')} תינוקות ב-2024
+              {current.custom ? 'נוסף ידנית לחבילה' : <>מקום <b>#{current.popularityRank}</b> · {current.born2024.toLocaleString('he-IL')} תינוקות ב-2024</>}
             </div>
             <div className="swipehint" style={{ marginTop: 12 }}>החליקו ימינה לאהוב · שמאלה לדלג</div>
           </div>
@@ -172,6 +191,30 @@ export default function Deck({ store, names, room, session }) {
         <button className="abtn" style={{ width: 52, height: 52, fontSize: 18 }} aria-label="פילטרים" onClick={() => setShowFilters(true)}>☰</button>
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
+
+      <button className="addname" onClick={() => setShowAdd(true)}>＋ הוספת שם משלכם</button>
+
+      {showAdd && (
+        <>
+          <div className="sheet-back" onClick={() => setShowAdd(false)} />
+          <div className="sheet">
+            <h2>הוספת שם</h2>
+            <div className="sub">השם יופיע בחבילה של שני ההורים, בראש התור</div>
+            <input
+              className="input" style={{ margin: '4px 0 12px', width: '100%' }}
+              placeholder="הקלידו שם" value={addText} maxLength={20} autoFocus
+              onChange={(e) => { setAddText(e.target.value); setAddError('') }}
+              onKeyDown={(e) => { if (e.key === 'Enter') submitAdd() }}
+            />
+            <div className="fchips" style={{ marginBottom: 12 }}>
+              <button className={`fchip ${addGender === 'M' ? 'on2' : ''}`} onClick={() => setAddGender('M')}>בן</button>
+              <button className={`fchip ${addGender === 'U' ? 'on2' : ''}`} onClick={() => setAddGender('U')}>ניטרלי</button>
+            </div>
+            {addError && <div className="adderr">{addError}</div>}
+            <button className="cta" style={{ margin: '4px 0 0', width: '100%' }} onClick={submitAdd}>הוספה לחבילה</button>
+          </div>
+        </>
+      )}
 
       {showFilters && (
         <>
