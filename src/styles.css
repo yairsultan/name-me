@@ -67,6 +67,7 @@ input { font-family: inherit; }
   padding: 26px 24px; border-top: 6px solid var(--terra);
   touch-action: none; user-select: none; cursor: grab;
   transition: transform .28s ease, opacity .28s ease;
+  will-change: transform;
 }
 .namecard.dragging { transition: none; cursor: grabbing; }
 .namecard.fly-right { transform: translateX(130%) rotate(14deg) !important; opacity: 0; }
