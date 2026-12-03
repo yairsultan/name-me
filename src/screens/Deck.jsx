@@ -3,6 +3,31 @@ import { TIER_LABELS, GENDER_LABELS, MODE_LABELS, MODE_PROGRESS, poolMode, ORDER
 
 const SWIPE_THRESHOLD = 90
 
+function CardFace({ entry }) {
+  return (
+    <>
+      <div className="genderchip">{GENDER_LABELS[entry.gender]}{entry.custom && entry.by ? ` · הוצע ע״י ${entry.by}` : ''}</div>
+      <div className="bigname">{entry.name}</div>
+      {entry.custom ? <div className="popline"><span className="poptier">שם משלכם</span></div> : (
+      <div className="popline">
+        <span className="poptier">{TIER_LABELS[entry.popularityTier]}</span>
+        <span className="popdots">
+          {[1, 2, 3, 4].map((i) => (
+            <i key={i} className={i <= 5 - entry.popularityTier ? 'on' : ''} />
+          ))}
+        </span>
+      </div>)}
+      {!entry.custom && entry.styles?.length > 0 && (
+        <div className="styletags">{entry.styles.map((st) => <span key={st}>{st}</span>)}</div>
+      )}
+      <div className="cardspacer" />
+      <div className="popfact">
+        {entry.custom ? 'נוסף ידנית לחבילה' : <>מקום <b>#{entry.popularityRank}</b> · {entry.born2024.toLocaleString('he-IL')} תינוקות ב-2024</>}
+      </div>
+    </>
+  )
+}
+
 export default function Deck({ store, names, room, session }) {
   const [swipes, setSwipes] = useState(null)
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], gender: 'all' })
@@ -163,7 +188,11 @@ export default function Deck({ store, names, room, session }) {
 
       <div className="deck">
         {pool.length > 2 && <div className="backcard b1" />}
-        {pool.length > 1 && <div className="backcard b2" />}
+        {pool.length > 1 && (
+          <div className={`backcard b2 g-${pool[1].gender}`}>
+            <CardFace entry={pool[1]} />
+          </div>
+        )}
         {current ? (
           <div
             ref={cardRef}
@@ -175,24 +204,7 @@ export default function Deck({ store, names, room, session }) {
           >
             <span className="stamp like" ref={likeStampRef}>אהבנו</span>
             <span className="stamp pass" ref={passStampRef}>לא</span>
-            <div className="genderchip">{GENDER_LABELS[current.gender]}{current.custom && current.by ? ` · הוצע ע״י ${current.by}` : ''}</div>
-            <div className="bigname">{current.name}</div>
-            {current.custom ? <div className="popline"><span className="poptier">שם משלכם</span></div> : (
-            <div className="popline">
-              <span className="poptier">{TIER_LABELS[current.popularityTier]}</span>
-              <span className="popdots">
-                {[1, 2, 3, 4].map((i) => (
-                  <i key={i} className={i <= 5 - current.popularityTier ? 'on' : ''} />
-                ))}
-              </span>
-            </div>)}
-            {!current.custom && current.styles?.length > 0 && (
-              <div className="styletags">{current.styles.map((st) => <span key={st}>{st}</span>)}</div>
-            )}
-            <div className="cardspacer" />
-            <div className="popfact">
-              {current.custom ? 'נוסף ידנית לחבילה' : <>מקום <b>#{current.popularityRank}</b> · {current.born2024.toLocaleString('he-IL')} תינוקות ב-2024</>}
-            </div>
+            <CardFace entry={current} />
             {current.about && (
               <button
                 className="aboutbtn"
