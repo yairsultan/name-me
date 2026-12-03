@@ -2,7 +2,7 @@ import React from 'react'
 import { TIER_LABELS, GENDER_LABELS } from '../names.js'
 import { HeartPlain } from '../components/icons.jsx'
 
-function timeAgo(ts) {
+export function timeAgo(ts) {
   const diff = Date.now() - ts
   const mins = Math.floor(diff / 60000)
   if (mins < 1) return 'הרגע'
