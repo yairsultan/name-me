@@ -121,12 +121,13 @@ service cloud.firestore {
         allow create: if request.auth != null && request.auth.uid == guestUid
           && link().active == true
           && !(request.auth.uid in link().parentUids)
-          && request.resource.data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'pickCount', 'starName', 'blocked', 'tourSeen', 'lastDeleted'])
+          && request.resource.data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'pickCount', 'starName', 'blocked', 'tourSeen', 'lastDeleted', 'customCount'])
           && request.resource.data.name is string
           && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
           && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 16
           && request.resource.data.pickCount == 0
           && request.resource.data.starName == ''
+          && request.resource.data.get('customCount', 0) == 0
           && request.resource.data.blocked == false;
 
         // The guest edits only profile fields, the tour flag, and the counters
@@ -139,8 +140,12 @@ service cloud.firestore {
             && request.resource.data.name is string
             && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
             && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 16
-            && request.resource.data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'pickCount', 'starName', 'blocked', 'tourSeen', 'lastDeleted'])
+            && request.resource.data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'pickCount', 'starName', 'blocked', 'tourSeen', 'lastDeleted', 'customCount'])
             && request.resource.data.joinedAt == resource.data.joinedAt
+            // new names a guest proposed: never down, +1 at a time, max 3
+            && request.resource.data.get('customCount', 0) >= resource.data.get('customCount', 0)
+            && request.resource.data.get('customCount', 0) <= resource.data.get('customCount', 0) + 1
+            && request.resource.data.get('customCount', 0) <= 3
             // counter: +1 with a pick created in the same batch, -1 with a pick
             // deleted in the same batch, otherwise unchanged
             && request.resource.data.pickCount >= 0
@@ -157,8 +162,9 @@ service cloud.firestore {
           )
           // Parents: block / unblock, fix counters after deleting picks.
           || (isParent()
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked', 'pickCount', 'starName', 'lastDeleted'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked', 'pickCount', 'starName', 'lastDeleted', 'customCount'])
             && request.resource.data.blocked is bool
+            && request.resource.data.get('customCount', 0) >= 0 && request.resource.data.get('customCount', 0) <= 3
             && request.resource.data.pickCount >= 0 && request.resource.data.pickCount <= 11);
         // Removing a guest: parents only.
         allow delete: if isParent();
@@ -178,12 +184,20 @@ service cloud.firestore {
           && isGuest()
           && link().active == true
           && pickGuest().blocked == false
-          && request.resource.data.keys().hasOnly(['uid', 'nameId', 'starred', 'at'])
+          && request.resource.data.keys().hasOnly(['uid', 'nameId', 'starred', 'at', 'custom'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.nameId is string
           && request.resource.data.nameId.size() >= 1 && request.resource.data.nameId.size() <= 40
           && pickId == request.auth.uid + '_' + request.resource.data.nameId
           && request.resource.data.starred is bool
+          // A pool name: counter of new names unchanged. A new name (custom): Hebrew
+          // letters only, 2-20, and the guest's new-name counter goes up by one (max 3).
+          && (request.resource.data.get('custom', false) == true
+              ? (request.resource.data.nameId.matches('^[א-ת]{2,20}$')
+                 && pickGuestAfter().get('customCount', 0) == pickGuest().get('customCount', 0) + 1
+                 && pickGuestAfter().get('customCount', 0) <= 3)
+              : (request.resource.data.get('custom', false) == false
+                 && pickGuestAfter().get('customCount', 0) == pickGuest().get('customCount', 0)))
           // cap: 10 picks + the one starred pick; the counter moves with the pick
           && pickGuestAfter().pickCount == pickGuest().pickCount + 1
           && pickGuestAfter().pickCount <= 10 + (pickGuestAfter().starName == '' ? 0 : 1)

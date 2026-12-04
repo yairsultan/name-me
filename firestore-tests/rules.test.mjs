@@ -222,4 +222,32 @@ t('restart: like flipped to pass may delete the match in the same batch only', a
 t('restart: guest/outsider cannot use the flip to delete a match', async () => {
   for (const u of [GU1, OUT, P3]) { const b = writeBatch(db(u)); b.set(doc(db(u), 'rooms/AB-1234/swipes/' + u + '_נועם'), { uid: u, nameId: 'נועם', decision: 'pass' }); b.delete(doc(db(u), 'rooms/AB-1234/matches/נועם')); await assertFails(b.commit()); }
 });
+// ---- custom (new) names proposed by guests
+const cpick = (nm, extra = {}) => ({ uid: GU1, nameId: nm, starred: false, at: 5, custom: true, ...extra });
+const cbatch = async (nm, counts, extra) => { const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g1', nm), cpick(nm, extra)); b.update(gdoc(db(GU1), 'g1'), counts); return b.commit(); };
+t('custom: guest adds a new name with both counters', async () => { await assertSucceeds(cbatch('מיכאלה', { pickCount: 2, customCount: 1 })); });
+t('custom: without customCount bump fails; pool pick may not bump it', async () => {
+  await assertFails(cbatch('מיכאלה', { pickCount: 2 }));
+  const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g1', 'אורי'), { uid: GU1, nameId: 'אורי', starred: false, at: 5 }); b.update(gdoc(db(GU1), 'g1'), { pickCount: 2, customCount: 1 }); await assertFails(b.commit());
+});
+t('custom: bad names fail (latin, digits, 1 letter, 21 letters, spaces, nikud)', async () => {
+  for (const nm of ['abc', 'דני1', 'א', 'א'.repeat(21), 'דנה לי', 'דָּנה']) await assertFails(cbatch(nm, { pickCount: 2, customCount: 1 }));
+  await assertSucceeds(cbatch('א'.repeat(20), { pickCount: 2, customCount: 1 }));
+});
+t('custom: max 3 new names per guest', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(gdoc(ctx.firestore(), 'g1'), { name: 'סבתא', avatar: '👵', joinedAt: 1, pickCount: 4, starName: '', blocked: false, customCount: 3 }); });
+  await assertFails(cbatch('מיכאלה', { pickCount: 5, customCount: 4 }));
+});
+t('custom: guest cannot lower customCount; parent can reset it', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(gdoc(ctx.firestore(), 'g1'), { name: 'סבתא', avatar: '👵', joinedAt: 1, pickCount: 1, starName: '', blocked: false, customCount: 2 }); });
+  await assertFails(updateDoc(gdoc(db(GU1), 'g1'), { customCount: 0 }));
+  await assertSucceeds(updateDoc(gdoc(db(P1), 'g1'), { customCount: 0 }));
+  await assertFails(updateDoc(gdoc(db(P1), 'g1'), { customCount: 4 }));
+});
+t('custom: join with customCount 0 ok, 3 fails; outsiders cannot add custom', async () => {
+  const ok = { name: 'חדש', avatar: '🦊', joinedAt: 1, pickCount: 0, starName: '', blocked: false, tourSeen: false, lastDeleted: '' };
+  await assertSucceeds(setDoc(gdoc(db('newg'), 'newg'), { ...ok, customCount: 0 }));
+  await assertFails(setDoc(gdoc(db('newg2'), 'newg2'), { ...ok, customCount: 3 }));
+  const b = writeBatch(db(OUT)); b.set(doc(db(OUT), `familyLinks/${G}/picks/outsider_מיכאלה`), { uid: OUT, nameId: 'מיכאלה', starred: false, at: 5, custom: true }); await assertFails(b.commit());
+});
 test.after(() => env.cleanup());
