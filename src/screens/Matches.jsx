@@ -1,6 +1,7 @@
 import React from 'react'
 import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS } from '../names.js'
 import { HeartPlain } from '../components/icons.jsx'
+import { fitVerdict } from '../fit.js'
 
 export function timeAgo(ts) {
   const diff = Date.now() - ts
@@ -49,12 +50,14 @@ function lovedScore(m) {
   return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0
 }
 
-export default function Matches({ matches: raw, store }) {
+export default function Matches({ matches: raw, store, familyName }) {
   const myUid = store?.uid
   // Order: both-starred first, then most loved (average of the ratings given),
-  // unrated sink to the bottom, ties by newest.
+  // unrated sink to the bottom, then the better fit with the family name,
+  // ties by newest.
+  const fit = (m) => fitVerdict({ name: m.name.name, syl: m.name.syl }, familyName)?.score ?? 0
   const matches = [...raw].sort((a, b) =>
-    ((b.starredBy?.length === 2) - (a.starredBy?.length === 2)) || (lovedScore(b) - lovedScore(a)) || b.at - a.at)
+    ((b.starredBy?.length === 2) - (a.starredBy?.length === 2)) || (lovedScore(b) - lovedScore(a)) || (fit(b) - fit(a)) || b.at - a.at)
   return (
     <>
       <div className="mtitle">ההתאמות שלנו</div>

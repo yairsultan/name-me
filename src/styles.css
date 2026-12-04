@@ -452,3 +452,8 @@ input { font-family: inherit; }
 .abtn.undo { width: 46px; height: 46px; color: #8FA3BE; }
 .abtn.undo:disabled { opacity: .4; box-shadow: none; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 190px; background: #2E3A4F; color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 14px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: fadeIn .2s; }
+
+/* match overlay: hearts instead of sparkles */
+.overlay .sparkle { color: rgba(255,255,255,.85); font-size: 22px; }
+.overlay .sparkle:nth-child(odd) { color: var(--pink); }
+.overlay .sparkle.big { color: #fff; }
