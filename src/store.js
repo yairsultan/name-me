@@ -67,8 +67,8 @@ class LocalStore {
 
   async getSwipes() { return { ...this.swipes } }
 
-  async swipe(nameId, decision) {
-    this.swipes[nameId] = { decision, at: Date.now() }
+  async swipe(nameId, decision, starred = false) {
+    this.swipes[nameId] = { decision, at: Date.now(), starred: starred && decision === 'like' }
     localStorage.setItem('yesh-shem:local-swipes', JSON.stringify(this.swipes))
     return { matched: false } // no partner in demo mode
   }

@@ -14,7 +14,18 @@ export function timeAgo(ts) {
   return `לפני ${days} ימים`
 }
 
-export default function Matches({ matches }) {
+function StarMark({ double }) {
+  return (
+    <span className="starmark" title={double ? 'סופר לייק משניכם' : 'סופר לייק'}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
+      {double && <b>2</b>}
+    </span>
+  )
+}
+
+export default function Matches({ matches: raw }) {
+  // Names both parents starred go to the top; otherwise newest first.
+  const matches = [...raw].sort((a, b) => ((b.starredBy?.length === 2) - (a.starredBy?.length === 2)) || b.at - a.at)
   return (
     <>
       <div className="mtitle">יש שם! ההתאמות שלנו</div>
@@ -29,7 +40,7 @@ export default function Matches({ matches }) {
         <div className="mlist">
           {matches.map((m, i) => (
             <div className="mrow" key={m.nameId}>
-              <div className="heart"><HeartPlain /></div>
+              <div className="heart">{m.starredBy?.length > 0 ? <StarMark double={m.starredBy.length === 2} /> : <HeartPlain />}</div>
               <div>
                 <div className="nm">
                   {m.name.name}{' '}

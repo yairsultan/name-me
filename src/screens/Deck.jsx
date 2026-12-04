@@ -73,17 +73,23 @@ export default function Deck({ store, names, room, session }) {
   const current = pool[0]
   const activeFilters = (filters.tiers?.length && filters.tiers.length < 4 ? 1 : 0) + (filters.styles?.length ? 1 : 0) + (filters.syl?.length ? 1 : 0) + (filters.letters?.length ? 1 : 0)
 
-  function decide(decision) {
+  const MAX_STARS = 5
+  const starsUsed = swipes ? Object.values(swipes).filter((x) => x.starred).length : 0
+  const starsLeft = Math.max(0, MAX_STARS - starsUsed)
+
+  function decide(decision, starred = false) {
     if (!current || leaving) return
+    if (starred && starsLeft === 0) return
     // Freeze the back card on the current next-up name. Without this, the
     // moment the exiting card becomes the new front card, the back card
     // pops to the name after it - and since the back card is the stationary
     // one during the slide-in, the eye reads that as the name jumping.
     setFrozenBack(pool[1] || null)
     setLeaving(decision === 'like' ? 'right' : 'left')
+    const star = starred && decision === 'like'
     const nameId = current.id
     setTimeout(async () => {
-      setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now() } }))
+      setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now(), starred: star } }))
       setLeaving(null)
       // The incoming card is keyed fresh below, so it mounts at the back
       // card's pose and rises into the front position - no sideways entry.
@@ -93,7 +99,7 @@ export default function Deck({ store, names, room, session }) {
       // covered behind it.
       clearTimeout(unfreezeTimer.current)
       unfreezeTimer.current = setTimeout(() => setFrozenBack(null), 300)
-      try { await store.swipe(nameId, decision) } catch (e) { console.error('swipe failed', e) }
+      try { await store.swipe(nameId, decision, star) } catch (e) { console.error('swipe failed', e) }
     }, 240)
   }
 
@@ -246,6 +252,10 @@ export default function Deck({ store, names, room, session }) {
           pass last = X on the left, matching Tinder's button order. */}
       <div className="actions">
         <button className="abtn like" aria-label="אהבתי" onClick={() => decide('like')} disabled={!current}>♥</button>
+        <button className="abtn star" aria-label={`סופר לייק, נשארו ${starsLeft}`} onClick={() => decide('like', true)} disabled={!current || starsLeft === 0}>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
+          <span className="starleft">{starsLeft}</span>
+        </button>
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
 
