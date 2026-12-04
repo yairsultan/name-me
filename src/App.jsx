@@ -153,7 +153,7 @@ export default function App() {
       ) : tab === 'liked' ? (
         <Liked store={store} names={allNames} room={room} />
       ) : (
-        <Matches matches={matchNames} />
+        <Matches matches={matchNames} store={store} />
       )}
 
       <nav className="bnav">

@@ -23,9 +23,38 @@ function StarMark({ double }) {
   )
 }
 
-export default function Matches({ matches: raw }) {
-  // Names both parents starred go to the top; otherwise newest first.
-  const matches = [...raw].sort((a, b) => ((b.starredBy?.length === 2) - (a.starredBy?.length === 2)) || b.at - a.at)
+// Hearts: value may be fractional (an average); 0.5 steps render as half hearts.
+function Hearts({ value = 0, onPick, size = 22 }) {
+  return (
+    <span className="hearts" dir="ltr">
+      {[1, 2, 3, 4, 5].map((i) => {
+        const fill = Math.max(0, Math.min(1, value - (i - 1)))
+        const Tag = onPick ? 'button' : 'span'
+        return (
+          <Tag key={i} className="hrt" onClick={onPick ? () => onPick(i) : undefined} aria-label={onPick ? `${i} לבבות` : undefined}>
+            <svg width={size} height={size} viewBox="0 0 24 24">
+              <defs><clipPath id={`h${size}-${i}-${String(fill).replace('.', '_')}`}><rect x="0" y="0" width={24 * fill} height="24" /></clipPath></defs>
+              <path d="M12 21C5.5 15.5 2 11.8 2 7.9 2 4.9 4.4 2.7 7.2 2.7c1.8 0 3.500 1 4.800 2.700 1.300-1.700 3-2.700 4.800-2.700C19.600 2.700 22 4.900 22 7.900c0 3.900-3.500 7.600-10 13.100z" fill="none" stroke="#F4A6C0" strokeWidth="1.6" strokeLinejoin="round" />
+              <path clipPath={`url(#h${size}-${i}-${String(fill).replace('.', '_')})`} d="M12 21C5.5 15.500 2 11.800 2 7.900 2 4.900 4.400 2.700 7.200 2.700c1.800 0 3.500 1 4.800 2.700 1.300-1.700 3-2.700 4.800-2.700C19.600 2.700 22 4.900 22 7.900c0 3.900-3.500 7.600-10 13.100z" fill="#F4A6C0" />
+            </svg>
+          </Tag>
+        )
+      })}
+    </span>
+  )
+}
+
+function lovedScore(m) {
+  const vals = Object.values(m.ratings || {})
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0
+}
+
+export default function Matches({ matches: raw, store }) {
+  const myUid = store?.uid
+  // Order: both-starred first, then most loved (average of the ratings given),
+  // unrated sink to the bottom, ties by newest.
+  const matches = [...raw].sort((a, b) =>
+    ((b.starredBy?.length === 2) - (a.starredBy?.length === 2)) || (lovedScore(b) - lovedScore(a)) || b.at - a.at)
   return (
     <>
       <div className="mtitle">יש שם! ההתאמות שלנו</div>
@@ -50,6 +79,18 @@ export default function Matches({ matches: raw }) {
                 <div className="mm">{m.name.custom ? `${GENDER_LABELS[m.name.gender]} · נוסף ידנית` : `${GENDER_LABELS[m.name.gender]} · ${TIER_LABELS[m.name.popularityTier]} · #${m.name.popularityRank}`}</div>
               </div>
               <div className="when">{timeAgo(m.at)}</div>
+              {myUid && (() => {
+                const mine = m.ratings?.[myUid] || 0
+                const partnerVals = Object.entries(m.ratings || {}).filter(([u]) => u !== myUid).map(([, v]) => v)
+                const partner = partnerVals[0] || 0
+                return (
+                  <div className="rate">
+                    <div className="rrow"><span>הדירוג שלי</span><Hearts value={mine} onPick={(n) => store.setRating(m.nameId, n)} /></div>
+                    <div className="rrow"><span>בן/בת הזוג</span>{partner ? <Hearts value={partner} size={16} /> : <em>עוד לא דירג/ה</em>}</div>
+                    {mine > 0 && partner > 0 && <div className="rrow avg"><span>ממוצע</span><Hearts value={(mine + partner) / 2} size={16} /></div>}
+                  </div>
+                )
+              })()}
             </div>
           ))}
         </div>

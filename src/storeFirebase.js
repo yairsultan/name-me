@@ -214,12 +214,18 @@ export class FirebaseStore {
     return { matched: false }
   }
 
+  // Rating 1-5 hearts for a matched name. Writes only my own key.
+  async setRating(nameId, value) {
+    const v = Math.max(1, Math.min(5, Math.round(value)))
+    await updateDoc(doc(this.db, 'rooms', this.session.roomCode, 'matches', nameId), { [`ratings.${this.uid}`]: v })
+  }
+
   onMatches(cb) {
     return onSnapshot(
       query(collection(this.db, 'rooms', this.session.roomCode, 'matches')),
       (snap) => {
         const matches = []
-        snap.forEach((d) => matches.push({ nameId: d.id, at: d.data().at?.toMillis?.() || Date.now(), starredBy: d.data().starredBy || [] }))
+        snap.forEach((d) => matches.push({ nameId: d.id, at: d.data().at?.toMillis?.() || Date.now(), starredBy: d.data().starredBy || [], ratings: d.data().ratings || {} }))
         matches.sort((a, b) => b.at - a.at)
         cb(matches)
       },
