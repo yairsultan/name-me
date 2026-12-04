@@ -31,6 +31,12 @@ service cloud.firestore {
         allow create: if request.auth != null
           && request.resource.data.uid == request.auth.uid
           && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
+        // Start over: a parent may overwrite only their OWN swipe (same name, same owner).
+        allow update: if request.auth != null
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nameId == resource.data.nameId
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
         // Undo: a parent may delete only their OWN swipe.
         allow delete: if request.auth != null
           && resource.data.uid == request.auth.uid
@@ -54,7 +60,9 @@ service cloud.firestore {
         allow delete: if request.auth != null
           && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids
           && exists(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid))
-          && !existsAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid));
+          && (!existsAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid))
+              // Start over: own like flipped to a pass in the same batch.
+              || getAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid)).data.decision == 'pass');
       }
     }
 

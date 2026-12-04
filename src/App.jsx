@@ -33,6 +33,10 @@ export default function App() {
   const [fam, setFam] = useState('')
   const [codeCopied, setCodeCopied] = useState(false)
   const [showFamily, setShowFamily] = useState(false)
+  const [confirmRestart, setConfirmRestart] = useState(false)
+  const restartKey = `yesh-shem:restart:${store?.roomCode || 'local'}:${store?.uid || ''}`
+  const [restartAt, setRestartAt] = useState(0)
+  useEffect(() => { setRestartAt(Number(localStorage.getItem(restartKey)) || 0) }, [restartKey])
   const [link, setLink] = useState(null)
   const [familyParam] = useState(() => new URLSearchParams(window.location.search).get('family') || '')
   const seenMatchIds = useRef(new Set())
@@ -171,6 +175,7 @@ export default function App() {
           onCount={setDeckCount}
           addSignal={addSignal}
           matches={matches}
+          restartAt={restartAt}
         />
       ) : tab === 'liked' ? (
         <Liked store={store} names={allNames} room={room} />
@@ -221,6 +226,7 @@ export default function App() {
             {isAdmin && (
               <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setTab('admin') }}><span>ניהול</span><span className="sv">‹</span></button></div>
             )}
+            <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setConfirmRestart(true) }}><span>התחלה מחדש של השמות</span><span className="sv">‹</span></button></div>
             <div className="sgrp"><button className="srow leave" onClick={() => { setShowSettings(false); setConfirmLeave(true) }}><span>יציאה מהחדר</span></button></div>
             <div className="snote">ההתקדמות נשמרת. אפשר לחזור עם קוד החדר</div>
           </div>
@@ -238,6 +244,20 @@ export default function App() {
           onGoMatches={() => { setCelebration(null); setTab('matches') }}
         />
       )}
+      {confirmRestart && (
+        <>
+          <div className="sheet-back" onClick={() => setConfirmRestart(false)} />
+          <div className="sheet">
+            <h2>להתחיל את השמות מההתחלה?</h2>
+            <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>
+              תראו שוב את כל השמות מהראשון. הבחירות שלכם נשמרות. אם תשנו החלטה על שם, ההחלטה החדשה תחליף את הישנה.
+            </div>
+            <button className="cta" style={{ margin: '6px 0 0', width: '100%' }} onClick={() => { const t = Date.now(); localStorage.setItem(restartKey, String(t)); setRestartAt(t); setConfirmRestart(false); setTab('deck') }}>כן, מתחילים מחדש</button>
+            <button className="cta secondary" style={{ margin: '10px 0 0', width: '100%' }} onClick={() => setConfirmRestart(false)}>ביטול</button>
+          </div>
+        </>
+      )}
+
       {confirmLeave && (
         <>
           <div className="sheet-back" onClick={() => { setConfirmLeave(false); setCodeCopied(false) }} />

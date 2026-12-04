@@ -197,13 +197,32 @@ export class FirebaseStore {
     return mine
   }
 
-  async swipe(nameId, decision, starred = false) {
-    const swipesCol = collection(this.db, 'rooms', this.session.roomCode, 'swipes')
-    await setDoc(doc(swipesCol, `${this.uid}_${nameId}`), {
+  async swipe(nameId, decision, starred = false, prevDecision = null) {
+    const room = ['rooms', this.session.roomCode]
+    const swipesCol = collection(this.db, ...room, 'swipes')
+    const data = {
       uid: this.uid, nameId, decision, at: serverTimestamp(),
       ...(starred && decision === 'like' ? { starred: true } : {}),
-    })
+    }
+    if (prevDecision && decision === 'pass' && prevDecision === 'like') {
+      // Flipped a like to a pass on a re-swipe: the match (if any) goes with it,
+      // in the same batch as the swipe overwrite (the rules require that).
+      const batch = writeBatch(this.db)
+      batch.set(doc(swipesCol, `${this.uid}_${nameId}`), data)
+      const mref = doc(this.db, ...room, 'matches', nameId)
+      let m
+      try { m = await getDocFromCache(mref) } catch { m = await getDoc(mref) }
+      if (m.exists()) batch.delete(mref)
+      await batch.commit()
+      return { matched: false }
+    }
+    await setDoc(doc(swipesCol, `${this.uid}_${nameId}`), data)
     if (decision !== 'like') return { matched: false }
+    // Already a match: keep it (its time and ratings), do not recreate it.
+    if (prevDecision === 'like') {
+      const existing = await getDoc(doc(this.db, ...room, 'matches', nameId))
+      if (existing.exists()) return { matched: false }
+    }
     const partnerUids = (this.room?.parentUids || []).filter((u) => u !== this.uid)
     for (const partner of partnerUids) {
       const theirs = await getDoc(doc(swipesCol, `${partner}_${nameId}`))

@@ -80,8 +80,9 @@ export function matchesFilters(n, filters) {
   return true
 }
 
-export function filterPool(names, swipes, filters) {
-  return names.filter((n) => !swipes[n.id] && matchesFilters(n, filters))
+// restartAt: after a "start over", names swiped before that moment are shown again.
+export function filterPool(names, swipes, filters, restartAt = 0) {
+  return names.filter((n) => (!swipes[n.id] || (swipes[n.id].at || 0) < restartAt) && matchesFilters(n, filters))
 }
 
 export function totalInFilter(names, filters) {
