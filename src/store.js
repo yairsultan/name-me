@@ -86,7 +86,7 @@ class LocalStore {
   }
 
   _roomState() {
-    const filters = JSON.parse(localStorage.getItem('yesh-shem:local-filters') || 'null') || { tiers: [1, 2, 3, 4], gender: 'all' }
+    const filters = JSON.parse(localStorage.getItem('yesh-shem:local-filters') || 'null') || { tiers: [1, 2, 3, 4], genders: ['M', 'U'] }
     const customNames = JSON.parse(localStorage.getItem('yesh-shem:local-custom') || '[]')
     const familyName = localStorage.getItem('yesh-shem:local-familyname') || ''
     return { filters, parentNames: [this.myName], customNames, familyName }
