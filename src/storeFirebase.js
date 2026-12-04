@@ -10,7 +10,7 @@ import {
   signInAnonymously,
 } from 'firebase/auth'
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, collection,
+  getFirestore, doc, getDoc, getDocFromCache, setDoc, updateDoc, collection,
   query, onSnapshot, serverTimestamp, getDocs, writeBatch,
 } from 'firebase/firestore'
 
@@ -228,7 +228,9 @@ export class FirebaseStore {
     const batch = writeBatch(this.db)
     batch.delete(doc(this.db, ...room, 'swipes', `${this.uid}_${nameId}`))
     const mref = doc(this.db, ...room, 'matches', nameId)
-    const m = await getDoc(mref)
+    // Local cache first (the matches listener keeps it warm): no server round trip before the delete.
+    let m
+    try { m = await getDocFromCache(mref) } catch { m = await getDoc(mref) }
     if (m.exists()) batch.delete(mref)
     await batch.commit()
   }

@@ -104,9 +104,9 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     setLeaving(decision === 'like' ? 'right' : 'left')
     const star = starred && decision === 'like'
     const nameId = current.id
+    setHistory((h) => [...h.filter((x) => x !== nameId), nameId].slice(-3))
     setTimeout(async () => {
       setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now(), starred: star } }))
-      setHistory((h) => [...h.filter((x) => x !== nameId), nameId].slice(-3))
       setLeaving(null)
       // The incoming card is keyed fresh below, so it mounts at the back
       // card's pose and rises into the front position - no sideways entry.
