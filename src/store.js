@@ -76,6 +76,11 @@ class LocalStore {
     return { matched: false } // no partner in demo mode
   }
 
+  async undoSwipe(nameId) {
+    delete this.swipes[nameId]
+    localStorage.setItem('yesh-shem:local-swipes', JSON.stringify(this.swipes))
+  }
+
   async setRating(nameId, value) {
     const m = this.matches.find((x) => x.nameId === nameId)
     if (!m) return

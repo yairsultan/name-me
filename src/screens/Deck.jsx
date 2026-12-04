@@ -21,7 +21,7 @@ function CardFace({ entry, family }) {
   )
 }
 
-export default function Deck({ store, names, room, session, onCount, addSignal }) {
+export default function Deck({ store, names, room, session, onCount, addSignal, matches = [] }) {
   const [swipes, setSwipes] = useState(null)
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], genders: ['M', 'U'] })
   const [showFilters, setShowFilters] = useState(false)
@@ -34,6 +34,11 @@ export default function Deck({ store, names, room, session, onCount, addSignal }
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
   const [frozenBack, setFrozenBack] = useState(null) // back card content during the swap
   const [riseId, setRiseId] = useState(null) // front card playing its rise-in animation
+  const [history, setHistory] = useState([]) // last swiped names, newest last (session only, max 3)
+  const [undoId, setUndoId] = useState(null) // a restored name is shown next
+  const [confirmUndo, setConfirmUndo] = useState(false)
+  const [toast, setToast] = useState('')
+  const toastTimer = useRef(null)
   useEffect(() => { if (addSignal) setShowAdd(true) }, [addSignal])
   const pinnedIds = useRef([])
   const unfreezeTimer = useRef(null)
@@ -56,16 +61,23 @@ export default function Deck({ store, names, room, session, onCount, addSignal }
     // Per-parent seed: each parent gets their own adaptive order in a shared room.
     const seed = order === 'adaptive' ? `${store.roomCode || 'local'}|${store.uid || ''}` : store.roomCode || 'local'
     const ordered = orderPool(filterPool(names, swipes, filters), order, seed, swipes)
-    if (order !== 'adaptive') return ordered
-    // Keep the two cards already on screen (front + pre-rendered back) in place
-    // when taste updates, so the next card never changes under the parent's eye.
-    const byId = new Map(ordered.map((n) => [n.id, n]))
-    const pinned = pinnedIds.current.map((id) => byId.get(id)).filter(Boolean).slice(0, 2)
-    const pinSet = new Set(pinned.map((n) => n.id))
-    const result = [...pinned, ...ordered.filter((n) => !pinSet.has(n.id))]
-    pinnedIds.current = result.slice(0, 2).map((n) => n.id)
+    let result = ordered
+    if (order === 'adaptive') {
+      // Keep the two cards already on screen (front + pre-rendered back) in place
+      // when taste updates, so the next card never changes under the parent's eye.
+      const byId = new Map(ordered.map((n) => [n.id, n]))
+      const pinned = pinnedIds.current.map((id) => byId.get(id)).filter(Boolean).slice(0, 2)
+      const pinSet = new Set(pinned.map((n) => n.id))
+      result = [...pinned, ...ordered.filter((n) => !pinSet.has(n.id))]
+    }
+    // An undone name comes straight back as the next card, whatever the order.
+    if (undoId && !swipes[undoId]) {
+      const entry = names.find((n) => n.id === undoId)
+      if (entry) result = [entry, ...result.filter((n) => n.id !== undoId)]
+    }
+    if (order === 'adaptive') pinnedIds.current = result.slice(0, 2).map((n) => n.id)
     return result
-  }, [names, swipes, filters, store])
+  }, [names, swipes, filters, store, undoId])
 
   const letters = useMemo(() => [...new Set(names.filter((n) => !n.custom).map((n) => n.letter))].sort((a, b) => a.localeCompare(b, 'he')), [names])
 
@@ -93,6 +105,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal }
     const nameId = current.id
     setTimeout(async () => {
       setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now(), starred: star } }))
+      setHistory((h) => [...h.filter((x) => x !== nameId), nameId].slice(-3))
       setLeaving(null)
       // The incoming card is keyed fresh below, so it mounts at the back
       // card's pose and rises into the front position - no sideways entry.
@@ -104,6 +117,38 @@ export default function Deck({ store, names, room, session, onCount, addSignal }
       unfreezeTimer.current = setTimeout(() => setFrozenBack(null), 300)
       try { await store.swipe(nameId, decision, star) } catch (e) { console.error('swipe failed', e) }
     }, 240)
+  }
+
+  function showToast(t) {
+    setToast(t)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(''), 2200)
+  }
+
+  async function doUndo() {
+    const nameId = history[history.length - 1]
+    if (!nameId) return
+    setConfirmUndo(false)
+    setHistory((h) => h.slice(0, -1))
+    setSwipes((s) => { const c = { ...s }; delete c[nameId]; return c })
+    setUndoId(nameId)
+    const entry = names.find((n) => n.id === nameId)
+    try {
+      await store.undoSwipe(nameId)
+      showToast(`החזרנו את "${entry?.name || nameId}"`)
+    } catch (e) {
+      console.error('undo failed', e)
+      showToast('לא הצלחנו לבטל, נסו שוב')
+      store.getSwipes().then(setSwipes)
+      setUndoId(null)
+    }
+  }
+
+  function requestUndo() {
+    if (!history.length || leaving) return
+    const last = history[history.length - 1]
+    if (matches.some((m) => m.nameId === last)) setConfirmUndo(true)
+    else doUndo()
   }
 
   // --- pointer drag ---
@@ -259,7 +304,23 @@ export default function Deck({ store, names, room, session, onCount, addSignal }
           <span className="starleft">{starsLeft}</span>
         </button>
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
+        <button className="abtn undo" aria-label="ביטול החלקה אחרונה" onClick={requestUndo} disabled={!history.length || !!leaving}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14L4 9l5-5" /><path d="M4 9h10.500a5.500 5.500 0 010 11H11" /></svg>
+        </button>
       </div>
+
+      {toast && <div className="toast">{toast}</div>}
+      {confirmUndo && (
+        <>
+          <div className="sheet-back" onClick={() => setConfirmUndo(false)} />
+          <div className="sheet">
+            <h2>לבטל את הלייק?</h2>
+            <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>הלייק הזה יצר התאמה. ביטול ימחק גם את ההתאמה ואת הדירוגים שלה.</div>
+            <button className="cta" style={{ margin: '6px 0 0', width: '100%' }} onClick={() => setConfirmUndo(false)}>משאירים</button>
+            <button className="cta secondary" style={{ margin: '10px 0 0', width: '100%' }} onClick={doUndo}>מבטלים ומוחקים את ההתאמה</button>
+          </div>
+        </>
+      )}
 
       {showAbout && current?.about && (
         <>

@@ -11,7 +11,7 @@ import {
 } from 'firebase/auth'
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, collection,
-  query, onSnapshot, serverTimestamp, getDocs,
+  query, onSnapshot, serverTimestamp, getDocs, writeBatch,
 } from 'firebase/firestore'
 
 const SESSION_KEY = 'yesh-shem:session'
@@ -219,6 +219,18 @@ export class FirebaseStore {
       }
     }
     return { matched: false }
+  }
+
+  // Undo my own swipe. If it formed a match, the match goes in the same batch
+  // (the rules only allow a match delete together with the caller's own swipe).
+  async undoSwipe(nameId) {
+    const room = ['rooms', this.session.roomCode]
+    const batch = writeBatch(this.db)
+    batch.delete(doc(this.db, ...room, 'swipes', `${this.uid}_${nameId}`))
+    const mref = doc(this.db, ...room, 'matches', nameId)
+    const m = await getDoc(mref)
+    if (m.exists()) batch.delete(mref)
+    await batch.commit()
   }
 
   // Rating 1-5 hearts for a matched name. Writes only my own key.
