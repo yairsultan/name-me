@@ -1,0 +1,197 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Admin: only this Google account (email is verified by Google in the ID
+    // token) may read every room's swipes and matches, for the admin screen.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'yair.sultanv@gmail.com';
+    }
+
+    // ---------------------------------------------------------------- rooms
+    match /rooms/{roomId} {
+      // The room code is the join secret: any signed-in user may read a room
+      // shell to join it; content collections stay member-only.
+      // get = join by code (needs the code); list = admin only, so the room
+      // codes and couples' names can no longer be enumerated.
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && request.resource.data.parentUids == [request.auth.uid];
+      allow update: if request.auth != null
+        && (request.auth.uid in resource.data.parentUids
+            || (request.resource.data.parentUids.hasAll(resource.data.parentUids)
+                && request.resource.data.parentUids.hasAll([request.auth.uid])
+                && request.resource.data.parentUids.size() <= 2));
+      match /swipes/{sid} {
+        allow read: if isAdmin() || (request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids);
+        // CHANGED (family feature): only parents of the room may write swipes.
+        allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
+      }
+      match /matches/{mid} {
+        allow read: if isAdmin() || (request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids);
+        allow create: if request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
+        // Ratings: a member may change only their own key, an integer 1-5.
+        allow update: if request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ratings'])
+          && request.resource.data.ratings.diff(resource.data.get('ratings', {})).affectedKeys().hasOnly([request.auth.uid])
+          && request.resource.data.ratings[request.auth.uid] is int
+          && request.resource.data.ratings[request.auth.uid] >= 1
+          && request.resource.data.ratings[request.auth.uid] <= 5;
+      }
+    }
+
+    // ------------------------------------------------- per-user app settings
+    // e.g. { familyTourSeen: true }. Own document only.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['familyTourSeen', 'lastSeenFamilyAt']);
+    }
+
+    // ------------------------------------------------------- family link tree
+    // A family link is separate from the room: it holds NO room code, so a
+    // guest can never reach rooms/{room} or its swipes, matches and ratings.
+    // The room points to the link (rooms.familyCode); the link never points back.
+    // Roles come from data: parent = uid in familyLinks.parentUids; guest = has
+    // a guests/{uid} doc. Never from the auth provider (parents may be anonymous).
+    match /familyLinks/{gcode} {
+      function link() {
+        return get(/databases/$(db)/documents/familyLinks/$(gcode)).data;
+      }
+      function isParent() {
+        return request.auth != null && request.auth.uid in link().parentUids;
+      }
+      function isGuest() {
+        return request.auth != null
+          && exists(/databases/$(db)/documents/familyLinks/$(gcode)/guests/$(request.auth.uid));
+      }
+
+      // get = open the invite page (needs the secret code). No list for users.
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && gcode.size() >= 10 && gcode.size() <= 40
+        && request.resource.data.keys().hasOnly(['active', 'parentUids', 'parentNames', 'familyName', 'createdAt'])
+        && request.resource.data.parentUids == [request.auth.uid]
+        && request.resource.data.active == true;
+      // Parents only. They may add the partner (max 2 parents) and revoke or
+      // re-activate; the parent list can never shrink or be taken over.
+      allow update: if isParent()
+        && request.resource.data.keys().hasOnly(['active', 'parentUids', 'parentNames', 'familyName', 'createdAt'])
+        && request.resource.data.parentUids.hasAll(resource.data.parentUids)
+        && request.resource.data.parentUids.size() <= 2;
+      allow delete: if isParent();
+
+      match /guests/{guestUid} {
+        function guestNow() {
+          return get(/databases/$(db)/documents/familyLinks/$(gcode)/guests/$(guestUid)).data;
+        }
+        function guestAfter() {
+          return getAfter(/databases/$(db)/documents/familyLinks/$(gcode)/guests/$(guestUid)).data;
+        }
+
+        allow read: if isParent() || isGuest();
+
+        allow create: if request.auth != null && request.auth.uid == guestUid
+          && link().active == true
+          && !(request.auth.uid in link().parentUids)
+          && request.resource.data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'pickCount', 'starName', 'blocked', 'tourSeen', 'lastDeleted'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
+          && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 16
+          && request.resource.data.pickCount == 0
+          && request.resource.data.starName == ''
+          && request.resource.data.blocked == false;
+
+        // The guest edits only profile fields, the tour flag, and the counters
+        // that pair with a pick write (see picks rules).
+        allow update: if (
+            request.auth != null && request.auth.uid == guestUid
+            && link().active == true
+            && resource.data.blocked == false
+            && request.resource.data.blocked == false
+            && request.resource.data.name is string
+            && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
+            && request.resource.data.avatar is string && request.resource.data.avatar.size() <= 16
+            && request.resource.data.keys().hasOnly(['name', 'avatar', 'joinedAt', 'pickCount', 'starName', 'blocked', 'tourSeen', 'lastDeleted'])
+            && request.resource.data.joinedAt == resource.data.joinedAt
+            // counter: +1 with a pick created in the same batch, -1 with a pick
+            // deleted in the same batch, otherwise unchanged
+            && request.resource.data.pickCount >= 0
+            && request.resource.data.pickCount <= 10 + (request.resource.data.starName == '' ? 0 : 1)
+            && (request.resource.data.pickCount == resource.data.pickCount
+                || (request.resource.data.pickCount == resource.data.pickCount + 1)
+                || (request.resource.data.pickCount == resource.data.pickCount - 1
+                    && request.resource.data.lastDeleted is string
+                    && exists(/databases/$(db)/documents/familyLinks/$(gcode)/picks/$(guestUid + '_' + request.resource.data.lastDeleted))
+                    && !existsAfter(/databases/$(db)/documents/familyLinks/$(gcode)/picks/$(guestUid + '_' + request.resource.data.lastDeleted))))
+            // star: empty, or a name this guest has picked (after the batch)
+            && (request.resource.data.starName == ''
+                || existsAfter(/databases/$(db)/documents/familyLinks/$(gcode)/picks/$(guestUid + '_' + request.resource.data.starName)))
+          )
+          // Parents: block / unblock, fix counters after deleting picks.
+          || (isParent()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['blocked', 'pickCount', 'starName', 'lastDeleted'])
+            && request.resource.data.blocked is bool
+            && request.resource.data.pickCount >= 0 && request.resource.data.pickCount <= 11);
+        // Removing a guest: parents only.
+        allow delete: if isParent();
+      }
+
+      match /picks/{pickId} {
+        function pickGuest() {
+          return get(/databases/$(db)/documents/familyLinks/$(gcode)/guests/$(request.auth.uid)).data;
+        }
+        function pickGuestAfter() {
+          return getAfter(/databases/$(db)/documents/familyLinks/$(gcode)/guests/$(request.auth.uid)).data;
+        }
+
+        allow read: if isParent() || isGuest();
+
+        allow create: if request.auth != null
+          && isGuest()
+          && link().active == true
+          && pickGuest().blocked == false
+          && request.resource.data.keys().hasOnly(['uid', 'nameId', 'starred', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.nameId is string
+          && request.resource.data.nameId.size() >= 1 && request.resource.data.nameId.size() <= 40
+          && pickId == request.auth.uid + '_' + request.resource.data.nameId
+          && request.resource.data.starred is bool
+          // cap: 10 picks + the one starred pick; the counter moves with the pick
+          && pickGuestAfter().pickCount == pickGuest().pickCount + 1
+          && pickGuestAfter().pickCount <= 10 + (pickGuestAfter().starName == '' ? 0 : 1)
+          && (request.resource.data.starred == false
+              || pickGuestAfter().starName == request.resource.data.nameId);
+
+        // Own pick: only the star flag, kept in sync with the guest's starName.
+        allow update: if request.auth != null && isGuest()
+          && link().active == true
+          && pickGuest().blocked == false
+          && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['starred'])
+          && request.resource.data.starred is bool
+          && (request.resource.data.starred
+              ? pickGuestAfter().starName == resource.data.nameId
+              : pickGuestAfter().starName != resource.data.nameId);
+
+        // A guest may remove their own pick (undo), unless blocked; a parent may
+        // remove any pick in their own link (mistake, joke).
+        allow delete: if isParent()
+          || (request.auth != null && isGuest()
+              && pickGuest().blocked == false
+              && resource.data.uid == request.auth.uid
+              && pickGuestAfter().pickCount == pickGuest().pickCount - 1
+              && pickGuestAfter().starName != resource.data.nameId);
+      }
+    }
+  }
+}
