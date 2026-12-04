@@ -48,7 +48,7 @@ export default function FamilyTable({ guests, picks, names, meUid, isParent, ops
               <button key={i} className={`pod p${i + 1}`} onClick={() => setOpen(podium[i].nameId)}>
                 <span className="pmedal">{['🥇', '🥈', '🥉'][i]}</span>
                 <span className="pname">{nm(byId, podium[i].nameId)}</span>
-                <span className="pcount">{podium[i].recs.length} המלצות</span>
+                <span className="pcount">{podium[i].recs.length === 1 ? 'המלצה אחת' : `${podium[i].recs.length} המלצות`}</span>
               </button>
             ))}
           </div>

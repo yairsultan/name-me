@@ -72,7 +72,7 @@ export default function GuestApp({ code }) {
 
   function decide(kind) {
     if (!current || leaving || busy.current) return
-    if ((kind === 'like' || kind === 'star') && picksLeft <= 0 && kind === 'like') return flash('הגעתם ל-10 המלצות. אפשר למחוק אחת בשולחן 🥂')
+    if (kind === 'like' && picksLeft <= 0) return flash('הגעתם ל-10 המלצות. אפשר למחוק אחת בשולחן 🥂')
     if (kind === 'star' && !starAvailable) return
     busy.current = true
     const entry = current
@@ -129,8 +129,8 @@ export default function GuestApp({ code }) {
       <header className="appbar">
         <div className="logo" dir="ltr">NameMe</div>
         <div className="appbtns">
-          <div className="count">נשארו {Math.max(0, picksLeft)}</div>
           <button className="iconbtn fam" aria-label="השולחן המשפחתי" onClick={() => setView('table')}>🥂</button>
+          <div className="count">נשארו {Math.max(0, picksLeft)}</div>
         </div>
       </header>
       <div className="toprow">
