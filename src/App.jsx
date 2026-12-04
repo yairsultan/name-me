@@ -177,7 +177,7 @@ export default function App() {
             <h2>הגדרות</h2>
             <div className="sgrp">
               {room?.parentNames?.length > 0 && (
-                <div className="srow"><span>בני הזוג</span><span className="spill">{room.parentNames.join(' & ')}</span></div>
+                <div className="srow"><span>בני הזוג</span><span className="spill">{room.parentNames.join(' ו')}</span></div>
               )}
               <div className="srow">
                 <span>שם משפחה</span>
@@ -197,7 +197,7 @@ export default function App() {
                 </span>
               </div>
               {store.mode === 'firebase' && store.roomCode && (
-                <a className="srow" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer"><span>הזמנת בן/בת זוג</span><span className="sv" dir="ltr">{store.roomCode} ‹</span></a>
+                <a className="srow" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer"><span>הזמנת בן/בת זוג</span><span className="sv"><span dir="ltr">{store.roomCode}</span><span>‹</span></span></a>
               )}
             </div>
             {isAdmin && (

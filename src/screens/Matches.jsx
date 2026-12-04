@@ -57,7 +57,7 @@ export default function Matches({ matches: raw, store }) {
     ((b.starredBy?.length === 2) - (a.starredBy?.length === 2)) || (lovedScore(b) - lovedScore(a)) || b.at - a.at)
   return (
     <>
-      <div className="mtitle">יש שם! ההתאמות שלנו</div>
+      <div className="mtitle">ההתאמות שלנו</div>
       <div className="mcount">{matches.length > 0 ? `${matches.length} שמות ששניכם אהבתם` : 'כששניכם תאהבו את אותו שם, הוא יופיע כאן'}</div>
       {matches.length === 0 ? (
         <div className="empty">

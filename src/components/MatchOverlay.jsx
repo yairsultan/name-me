@@ -11,7 +11,7 @@ export default function MatchOverlay({ name, starredBy = [], partnerName, onClos
       <span className="sparkle" style={{ top: '36%', right: '6%', fontSize: 12, animationDelay: '.6s' }}>✦</span>
       <span className="sparkle" style={{ top: '82%', left: '22%', fontSize: 12, animationDelay: '1s' }}>✦</span>
 
-      <div className="match-title">יש שם!</div>
+      <div className="match-title">יש התאמה!</div>
       <div className="match-sub">שניכם אהבתם את השם</div>
       {starredBy.length > 0 && <div className="match-star">{starredBy.length === 2 ? '★★ סופר לייק משניכם' : '★ מישהו שם עליו סופר לייק'}</div>}
       <div className="matchname">
