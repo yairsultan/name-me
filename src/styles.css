@@ -154,7 +154,7 @@ input { font-family: inherit; }
 .heromark {
   width: 74px; height: 74px; border-radius: 50%; background: var(--terra);
   display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
-  box-shadow: 0 12px 28px rgba(200, 104, 74, .4);
+  box-shadow: 0 12px 28px rgba(91, 168, 222, .4);
 }
 .heromark svg { width: 38px; height: 38px; }
 .herotitle { font-family: 'Heebo', system-ui, sans-serif; font-weight: 800; font-size: 42px; color: var(--ink); }
@@ -181,7 +181,7 @@ input { font-family: inherit; }
 
 .cta {
   margin: 22px 24px 0; background: var(--terra); color: #fff; font-weight: 700; font-size: 16px;
-  border-radius: 99px; padding: 16px; text-align: center; box-shadow: 0 10px 24px rgba(200, 104, 74, .4);
+  border-radius: 99px; padding: 16px; text-align: center; box-shadow: 0 10px 24px rgba(91, 168, 222, .4);
   display: block; width: calc(100% - 48px);
 }
 .cta:disabled { opacity: .5; box-shadow: none; }

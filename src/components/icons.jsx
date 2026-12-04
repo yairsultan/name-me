@@ -54,7 +54,7 @@ export function IconWhatsApp({ size = 18 }) {
   )
 }
 
-export function HeartPlain({ size = 18, color = '#C8684A' }) {
+export function HeartPlain({ size = 18, color = '#F4A6C0' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
       <path d="M12 21 C5.5 15.5 2 11.8 2 7.9 C2 4.9 4.4 2.7 7.2 2.7 C9 2.7 10.7 3.7 12 5.4 C13.3 3.7 15 2.7 16.8 2.7 C19.6 2.7 22 4.9 22 7.9 C22 11.8 18.5 15.5 12 21 Z" />
