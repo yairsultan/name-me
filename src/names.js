@@ -1,3 +1,4 @@
+import { adaptiveOrder, decodeVectors } from './adaptive.js'
 // Meanings UI is hidden until the meanings data is regenerated from better
 // sources. Data loading and code paths stay intact; only rendering is gated.
 export const SHOW_MEANINGS = false
@@ -30,9 +31,11 @@ export function genderProgressLabel(filters) {
 }
 export const STYLES = ['מקראי', 'מודרני', 'בינלאומי', 'טבע', 'נוסטלגי']
 export const SYL_OPTIONS = [{ key: 1, label: 'הברה אחת' }, { key: 2, label: '2 הברות' }, { key: 3, label: '3 ויותר' }]
-export const ORDER_LABELS = { popularity: 'לפי פופולריות', random: 'אקראי', alpha: 'מא״ב עד ת״א' }
+export const ORDER_LABELS = { adaptive: 'מותאם לי', popularity: 'לפי פופולריות', random: 'אקראי', alpha: 'מא״ב עד ת״א' }
 
 let cache = null
+let vectors = new Map()
+export const getVectors = () => vectors
 
 export async function loadNames() {
   if (cache) return cache
@@ -50,6 +53,11 @@ export async function loadNames() {
   try {
     const ares = await fetch('./name-about.json', { cache: 'no-store' })
     if (ares.ok) about = await ares.json()
+  } catch { /* optional */ }
+  // Per-name vectors for the adaptive order (optional: without them it falls back to random).
+  try {
+    const vres = await fetch('./name-vectors.json', { cache: 'force-cache' })
+    if (vres.ok) vectors = decodeVectors(await vres.json())
   } catch { /* optional */ }
   cache = data.names.map((n) => ({ ...n, syl: meta[n.id]?.syl || 0, styles: meta[n.id]?.styles || [], about: about[n.id] || null }))
   return cache
@@ -108,14 +116,15 @@ export function customToName(e) {
   return { id: e.id, name: e.name, gender: e.gender, custom: true, by: e.by, at: e.at, popularityTier: 0, popularityRank: null, born2024: 0 }
 }
 
-export function orderPool(pool, order, seedStr = '') {
+export function orderPool(pool, order, seedStr = '', swipes = {}) {
   // Names the parents typed in go first in every order, oldest first.
   const custom = pool.filter((n) => n.custom).sort((a, b) => a.at - b.at)
-  const rest = orderRest(pool.filter((n) => !n.custom), order, seedStr)
+  const rest = orderRest(pool.filter((n) => !n.custom), order, seedStr, swipes)
   return [...custom, ...rest]
 }
 
-function orderRest(pool, order, seedStr) {
+function orderRest(pool, order, seedStr, swipes) {
+  if (order === 'adaptive') return adaptiveOrder(pool, swipes, vectors, seedStr)
   if (order === 'alpha') return [...pool].sort((a, b) => a.name.localeCompare(b.name, 'he'))
   if (order === 'random') {
     // Sort by a per-name hash key instead of shuffling: a Fisher-Yates
