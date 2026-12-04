@@ -10,6 +10,8 @@ import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
 import FamilyInvite from './components/FamilyInvite.jsx'
+import FamilyTable from './guest/FamilyTable.jsx'
+import { listenFamily, parentDeletePick, parentDeleteGuestPicks, parentBlockGuest, parentRemoveGuest } from './familyData.js'
 import MatchOverlay from './components/MatchOverlay.jsx'
 import { IconDeck, IconHeart, IconStar, IconLeave, IconWhatsApp, IconGear } from './components/icons.jsx'
 import { whatsappShareUrl } from './invite.js'
@@ -33,6 +35,9 @@ export default function App() {
   const [fam, setFam] = useState('')
   const [codeCopied, setCodeCopied] = useState(false)
   const [showFamily, setShowFamily] = useState(false)
+  const [showTable, setShowTable] = useState(false)
+  const [fGuests, setFGuests] = useState([])
+  const [fPicks, setFPicks] = useState([])
   const [confirmRestart, setConfirmRestart] = useState(false)
   const restartKey = `yesh-shem:restart:${store?.roomCode || 'local'}:${store?.uid || ''}`
   const [restartAt, setRestartAt] = useState(0)
@@ -81,6 +86,13 @@ export default function App() {
     if (!store || !session || !room?.familyCode) return
     return store.onFamilyLink(room.familyCode, setLink)
   }, [store, session, room?.familyCode])
+
+  // Recommendations (parents only; rules enforce it). Live while a link exists.
+  useEffect(() => {
+    setFGuests([]); setFPicks([])
+    if (!store || store.mode !== 'firebase' || !room?.familyCode) return
+    return listenFamily(store.db, room.familyCode, setFGuests, setFPicks)
+  }, [store, room?.familyCode])
 
   // CBS pool plus names the parents typed in (synced through the room doc).
   const allNames = useMemo(() => {
@@ -149,7 +161,7 @@ export default function App() {
           {tab === 'deck' && deckCount && <div className="count">{deckCount}</div>}
           <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear /></button>
           {store.mode === 'firebase' && (
-            <button className="iconbtn fam" title="השולחן המשפחתי" aria-label="השולחן המשפחתי" onClick={() => setShowFamily(true)}>🥂</button>
+            <button className="iconbtn fam" title="השולחן המשפחתי" aria-label="השולחן המשפחתי" onClick={() => (link ? setShowTable(true) : setShowFamily(true))}>🥂</button>
           )}
         </div>
       </header>
@@ -232,6 +244,23 @@ export default function App() {
           </div>
         </>
       )}
+      {showTable && link && (
+        <div className="tableover">
+          <FamilyTable
+            guests={fGuests} picks={fPicks} names={Object.fromEntries((allNames || []).map((n) => [n.id, n]))}
+            meUid={store.uid} isParent
+            ops={{
+              deletePick: (g, p) => parentDeletePick(store.db, room.familyCode, g, p),
+              deleteGuestPicks: (g) => parentDeleteGuestPicks(store.db, room.familyCode, g, fPicks),
+              block: (g, b) => parentBlockGuest(store.db, room.familyCode, g, b),
+              removeGuest: (g) => parentRemoveGuest(store.db, room.familyCode, g, fPicks),
+            }}
+            onBack={() => setShowTable(false)}
+            onInvite={() => setShowFamily(true)}
+          />
+        </div>
+      )}
+
       {showFamily && (
         <FamilyInvite store={store} link={link} parentNames={room?.parentNames} onClose={() => setShowFamily(false)} />
       )}

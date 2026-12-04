@@ -1,0 +1,166 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { loadNames, orderPool, TIER_LABELS, GENDER_LABELS, GENDER_ORDER } from '../names.js'
+import { GuestStore } from './guestStore.js'
+import { listenFamily, guestPick, guestUnpick } from '../familyData.js'
+import FamilyTable from './FamilyTable.jsx'
+
+const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐨', '🐸', '🦄', '🐙', '🦉', '🐻', '🐰', '🐥']
+const MAX_PICKS = 10
+
+export default function GuestApp({ code }) {
+  const [phase, setPhase] = useState('loading') // loading | invalid | parent | join | deck | blocked
+  const [store, setStore] = useState(null)
+  const [names, setNames] = useState([])
+  const [link, setLink] = useState(null)
+  const [me, setMe] = useState(null)
+  const [guests, setGuests] = useState([])
+  const [picks, setPicks] = useState([])
+  const [view, setView] = useState('deck') // deck | table
+  const [name, setName] = useState('')
+  const [avatar, setAvatar] = useState(AVATARS[0])
+  const [genders, setGenders] = useState(GENDER_ORDER)
+  const [passed, setPassed] = useState(() => { try { return JSON.parse(localStorage.getItem(`yesh-shem:gpass:${code}`)) || [] } catch { return [] } })
+  const [leaving, setLeaving] = useState(null)
+  const [toast, setToast] = useState('')
+  const [err, setErr] = useState('')
+  const busy = useRef(false)
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const [cfgRes, all] = await Promise.all([fetch('./firebase-config.json', { cache: 'no-store' }), loadNames()])
+        setNames(all)
+        const st = new GuestStore(await cfgRes.json(), code)
+        await st.init()
+        setStore(st)
+        const l = await st.getLink().catch(() => null)
+        if (!l || l.active === false) return setPhase('invalid')
+        setLink(l)
+        if ((l.parentUids || []).includes(st.uid)) return setPhase('parent')
+        const g = await st.getMe().catch(() => null)
+        if (g) { setMe(g); setPhase(g.blocked ? 'blocked' : 'deck') } else setPhase('join')
+      } catch (e) { console.error(e); setPhase('invalid') }
+    })()
+  }, [code])
+
+  useEffect(() => {
+    if (!store || !me) return
+    return listenFamily(store.db, code, (g) => { setGuests(g); const mine = g.find((x) => x.uid === store.uid); if (mine) { setMe(mine); if (mine.blocked) setPhase('blocked'); else setPhase((p) => (p === 'blocked' ? 'deck' : p)) } }, setPicks)
+  }, [store, !!me])
+
+  const myPicks = useMemo(() => new Set(picks.filter((p) => p.uid === store?.uid).map((p) => p.nameId)), [picks, store])
+  const pool = useMemo(() => {
+    if (!store) return []
+    const ps = new Set(passed)
+    const base = names.filter((n) => !n.custom && genders.includes(n.gender) && !myPicks.has(n.id) && !ps.has(n.id))
+    return orderPool(base, 'random', `${code}|${store.uid}`, {})
+  }, [names, genders, myPicks, passed, store, code])
+  const current = pool[0]
+  const back = pool[1]
+  const normalUsed = (me?.pickCount || 0) - (me?.starName ? 1 : 0)
+  const picksLeft = MAX_PICKS - normalUsed
+  const starAvailable = !me?.starName
+
+  function flash(t) { setToast(t); setTimeout(() => setToast(''), 2000) }
+
+  async function join() {
+    const n = name.trim()
+    if (n.length < 1) return setErr('איך קוראים לכם?')
+    setErr('')
+    try { await store.join(n, avatar); setMe(await store.getMe()); setPhase('deck') } catch (e) { console.error(e); setErr('לא הצלחנו להצטרף, נסו שוב') }
+  }
+
+  function decide(kind) {
+    if (!current || leaving || busy.current) return
+    if (kind === 'like' && picksLeft <= 0) return flash('הגעתם ל-10 המלצות. אפשר למחוק אחת בשולחן 🥂')
+    if (kind === 'star' && !starAvailable) return
+    busy.current = true
+    const entry = current
+    setLeaving(kind === 'pass' ? 'left' : 'right')
+    setTimeout(async () => {
+      if (kind === 'pass') {
+        const next = [...passed, entry.id]
+        setPassed(next); localStorage.setItem(`yesh-shem:gpass:${code}`, JSON.stringify(next))
+      } else {
+        try { await guestPick(store.db, code, store.uid, me, entry.id, kind === 'star') } catch (e) { console.error(e); flash('לא הצלחנו לשמור, נסו שוב') }
+      }
+      setLeaving(null); busy.current = false
+    }, 240)
+  }
+
+  const tableOps = {
+    deletePick: (g, p) => guestUnpick(store.db, code, store.uid, me, p.nameId),
+  }
+  const namesById = useMemo(() => Object.fromEntries(names.map((n) => [n.id, n])), [names])
+
+  if (phase === 'loading') return <div className="app"><div className="center-spin">טוען…</div></div>
+  if (phase === 'invalid') return <div className="app"><div className="empty"><div className="big">🥂</div><div style={{ fontWeight: 700, fontSize: 18, color: 'var(--ink)' }}>הקישור לא פעיל</div><div style={{ marginTop: 6 }}>בקשו מההורים קישור חדש.</div></div></div>
+  if (phase === 'parent') return <div className="app"><div className="empty"><div className="big">👋</div><div style={{ fontWeight: 700, fontSize: 18, color: 'var(--ink)' }}>זה הקישור שלכם להזמנה</div><div style={{ marginTop: 6 }}>את הקישור שולחים לבני המשפחה. הם יראו כאן את דף ההצטרפות.</div></div></div>
+  if (phase === 'blocked') return <div className="app"><div className="empty"><div className="big">🙈</div><div>ההורים השהו את ההמלצות שלכם.</div></div></div>
+
+  if (phase === 'join') {
+    const who = (link?.parentNames || []).join(' ו') || 'ההורים'
+    return (
+      <div className="app">
+        <header className="appbar"><div className="logo" dir="ltr">NameMe</div></header>
+        <div className="panel" style={{ margin: '12px 20px' }}>
+          <div className="big" style={{ fontSize: 40, textAlign: 'center' }}>🥂</div>
+          <h2 style={{ textAlign: 'center', margin: '6px 0' }}>{who} מזמינים אתכם</h2>
+          <div className="sub" style={{ textAlign: 'center', lineHeight: 1.7 }}>מחליקים על שמות ומציעים עד {MAX_PICKS} שמות אהובים. אי אפשר לראות מה ההורים בחרו.</div>
+          <input className="input" placeholder="איך קוראים לכם?" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
+          <div className="avgrid">{AVATARS.map((a) => <button key={a} className={`avopt ${avatar === a ? 'on' : ''}`} onClick={() => setAvatar(a)}>{a}</button>)}</div>
+          {err && <div className="err">{err}</div>}
+          <button className="cta" style={{ width: '100%', margin: '12px 0 0' }} onClick={join}>בואו נתחיל</button>
+        </div>
+      </div>
+    )
+  }
+
+  if (view === 'table') {
+    return (
+      <div className="app">
+        <FamilyTable guests={guests} picks={picks} names={namesById} meUid={store.uid} isParent={false} ops={tableOps} onBack={() => setView('deck')} />
+      </div>
+    )
+  }
+
+  return (
+    <div className="app">
+      <header className="appbar">
+        <div className="logo" dir="ltr">NameMe</div>
+        <div className="appbtns">
+          <button className="iconbtn fam" aria-label="השולחן המשפחתי" onClick={() => setView('table')}>🥂</button>
+          <div className="count">נשארו {Math.max(0, picksLeft)}</div>
+        </div>
+      </header>
+      <div className="toprow">
+        <div className="gchips">
+          {GENDER_ORDER.map((g) => (
+            <button key={g} className={`gchip ${genders.includes(g) ? 'on' : ''}`} onClick={() => setGenders((s) => (s.includes(g) ? (s.length > 1 ? s.filter((x) => x !== g) : s) : [...s, g]))}>{GENDER_LABELS[g]}</button>
+          ))}
+        </div>
+      </div>
+      <div className="deck">
+        {pool.length > 2 && <div className="backcard b1" />}
+        {back && <div className={`backcard b2 g-${back.gender}`}><div className="bigname">{back.name}</div></div>}
+        {current ? (
+          <div key={current.id} className={`namecard g-${current.gender} ${leaving ? `fly-${leaving}` : ''}`}>
+            <div className="bigname">{current.name}</div>
+            <div className="tagrow"><span>{TIER_LABELS[current.popularityTier]}</span></div>
+          </div>
+        ) : (
+          <div className="empty"><div className="big">🎉</div><div style={{ fontWeight: 700, fontSize: 18, color: 'var(--ink)' }}>סיימתם את השמות!</div><div>אפשר לראות את ההמלצות של כולם בשולחן 🥂</div></div>
+        )}
+      </div>
+      <div className="actions">
+        <button className="abtn like" aria-label="אהבתי" onClick={() => decide('like')} disabled={!current || picksLeft <= 0}>♥</button>
+        <button className="abtn star" aria-label="הכוכב שלי" onClick={() => decide('star')} disabled={!current || !starAvailable}>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2 6.3 20.3l1.2-6.4L2.8 9.5l6.4-.8z" /></svg>
+          <span className="starleft">{starAvailable ? 1 : 0}</span>
+        </button>
+        <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
+      </div>
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  )
+}
