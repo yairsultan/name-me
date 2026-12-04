@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { loadNames, orderPool, TIER_LABELS, GENDER_LABELS, GENDER_ORDER } from '../names.js'
+import { loadNames, orderPool, normalizeName, TIER_LABELS, GENDER_LABELS, GENDER_ORDER } from '../names.js'
 import { GuestStore } from './guestStore.js'
 import { listenFamily, guestPick, guestUnpick } from '../familyData.js'
 import FamilyTable from './FamilyTable.jsx'
@@ -23,6 +23,8 @@ export default function GuestApp({ code }) {
   const [leaving, setLeaving] = useState(null)
   const [toast, setToast] = useState('')
   const [err, setErr] = useState('')
+  const [showAdd, setShowAdd] = useState(false)
+  const [q, setQ] = useState('')
   const busy = useRef(false)
 
   useEffect(() => {
@@ -88,6 +90,18 @@ export default function GuestApp({ code }) {
     }, 240)
   }
 
+  const MAX_CUSTOM = 3
+  const customLeft = MAX_CUSTOM - (me?.customCount || 0)
+  const qn = normalizeName(q)
+  const matchesQ = qn.length >= 1 ? names.filter((n) => !n.custom && normalizeName(n.name).includes(qn) && !myPicks.has(n.id)).slice(0, 6) : []
+  const exact = names.find((n) => !n.custom && normalizeName(n.name) === qn)
+  const validNew = /^[\u05D0-\u05EA]{2,20}$/.test(qn) && !exact && !myPicks.has(qn)
+
+  async function addFromSheet(nameId, custom) {
+    if (picksLeft <= 0) return flash('הגעתם ל-10 המלצות. אפשר למחוק אחת בשולחן 🥂')
+    try { await guestPick(store.db, code, store.uid, me, nameId, false, custom); setShowAdd(false); setQ(''); flash('נוסף להמלצות שלכם') } catch (e) { console.error(e); flash('לא הצלחנו לשמור, נסו שוב') }
+  }
+
   const tableOps = {
     deletePick: (g, p) => guestUnpick(store.db, code, store.uid, me, p.nameId),
   }
@@ -133,7 +147,8 @@ export default function GuestApp({ code }) {
           <div className="count">נשארו {Math.max(0, picksLeft)}</div>
         </div>
       </header>
-      <div className="toprow">
+      <div className="toprow guesttop">
+        <button className="addp" onClick={() => setShowAdd(true)}>＋ הוספת שם</button>
         <div className="gchips">
           {GENDER_ORDER.map((g) => (
             <button key={g} className={`gchip ${genders.includes(g) ? 'on' : ''}`} onClick={() => setGenders((s) => (s.includes(g) ? (s.length > 1 ? s.filter((x) => x !== g) : s) : [...s, g]))}>{GENDER_LABELS[g]}</button>
@@ -161,6 +176,26 @@ export default function GuestApp({ code }) {
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
       {toast && <div className="toast">{toast}</div>}
+      {showAdd && (
+        <>
+          <div className="sheet-back" onClick={() => setShowAdd(false)} />
+          <div className="sheet">
+            <div className="grab" />
+            <h2>הוספת שם</h2>
+            <div className="sub">מחפשים שם קיים או מקלידים שם חדש. נחשב כאחד מ-{MAX_PICKS} ההמלצות שלכם.</div>
+            <input className="input" autoFocus placeholder="הקלידו שם" maxLength={20} value={q} onChange={(e) => setQ(e.target.value)} />
+            {matchesQ.map((n) => (
+              <button key={n.id} className="res" onClick={() => addFromSheet(n.id, false)}><span>{n.name}</span><small>קיים במאגר · ＋ להמליץ</small></button>
+            ))}
+            {validNew && customLeft > 0 && (
+              <button className="res new" onClick={() => addFromSheet(qn, true)}><span>＋ להוסיף את "{qn}" כשם חדש</span><small>נשארו {customLeft} שמות חדשים</small></button>
+            )}
+            {validNew && customLeft <= 0 && <div className="sub" style={{ marginTop: 10 }}>אפשר להוסיף עד {MAX_CUSTOM} שמות חדשים. אפשר עדיין להמליץ על שמות מהמאגר.</div>}
+            {qn.length > 0 && !validNew && matchesQ.length === 0 && !exact && <div className="sub" style={{ marginTop: 10 }}>שם חדש: 2 עד 20 אותיות בעברית.</div>}
+            <div className="snote">שם חדש מופיע אצל ההורים ובשולחן המשפחה עם תג "הוצע". ההורים יכולים למחוק אותו.</div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

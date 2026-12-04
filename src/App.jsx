@@ -10,6 +10,7 @@ import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
 import FamilyInvite from './components/FamilyInvite.jsx'
+import { makeCustomEntry } from './names.js'
 import FamilyTable from './guest/FamilyTable.jsx'
 import { listenFamily, parentDeletePick, parentDeleteGuestPicks, parentBlockGuest, parentRemoveGuest } from './familyData.js'
 import MatchOverlay from './components/MatchOverlay.jsx'
@@ -254,6 +255,12 @@ export default function App() {
               deleteGuestPicks: (g) => parentDeleteGuestPicks(store.db, room.familyCode, g, fPicks),
               block: (g, b) => parentBlockGuest(store.db, room.familyCode, g, b),
               removeGuest: (g) => parentRemoveGuest(store.db, room.familyCode, g, fPicks),
+              addToDeck: async (nameId) => {
+                if (allNames.some((n) => n.name === nameId)) return
+                const rec = fPicks.find((p) => p.nameId === nameId)
+                const by = fGuests.find((g) => g.uid === rec?.uid)?.name || ''
+                await store.addName(makeCustomEntry(nameId, 'U', by))
+              },
             }}
             onBack={() => setShowTable(false)}
             onInvite={() => setShowFamily(true)}

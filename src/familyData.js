@@ -50,10 +50,11 @@ export async function parentRemoveGuest(db, code, guest, picks) {
 }
 
 // Guest: add a pick (batch with the counter). A star is the guest's one favourite.
-export async function guestPick(db, code, uid, guest, nameId, starred, extra = {}) {
+export async function guestPick(db, code, uid, guest, nameId, starred, custom = false) {
   const b = writeBatch(db)
-  b.set(doc(db, 'familyLinks', code, 'picks', `${uid}_${nameId}`), { uid, nameId, starred, at: new Date(), ...extra })
+  b.set(doc(db, 'familyLinks', code, 'picks', `${uid}_${nameId}`), { uid, nameId, starred, at: new Date(), ...(custom ? { custom: true } : {}) })
   const upd = { pickCount: (guest.pickCount || 0) + 1 }
+  if (custom) upd.customCount = (guest.customCount || 0) + 1
   if (starred) upd.starName = nameId
   b.update(doc(db, 'familyLinks', code, 'guests', uid), upd)
   await b.commit()
