@@ -383,3 +383,10 @@ input { font-family: inherit; }
 .bnav .ni.on svg { stroke: var(--terra); }
 .namecard, .backcard.b2[class*="g-"], .backcard { border-top: 0 !important; }
 .backcard .bigname { font-size: clamp(64px, 24vw, 112px); }
+
+.abtn.star { position: relative; background: var(--pink); width: 78px; height: 78px; box-shadow: 0 8px 20px rgba(244, 166, 192, .45); }
+.abtn.star:disabled { background: #D9E3EE; box-shadow: none; }
+.abtn.star .starleft { position: absolute; top: -2px; inset-inline-end: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: #fff; color: var(--ink-soft); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-btn); }
+.starmark { position: relative; color: var(--pink); display: inline-flex; }
+.starmark b { position: absolute; top: -6px; inset-inline-start: -8px; background: var(--pink); color: #fff; border-radius: 99px; font-size: 10px; min-width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; }
+.match-star { color: var(--pink); font-weight: 600; margin-top: 6px; }

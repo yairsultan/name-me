@@ -185,15 +185,16 @@ export class FirebaseStore {
     const mine = {}
     snap.forEach((d) => {
       const data = d.data()
-      if (data.uid === this.uid) mine[data.nameId] = { decision: data.decision, at: data.at?.toMillis?.() || 0 }
+      if (data.uid === this.uid) mine[data.nameId] = { decision: data.decision, at: data.at?.toMillis?.() || 0, starred: data.starred === true }
     })
     return mine
   }
 
-  async swipe(nameId, decision) {
+  async swipe(nameId, decision, starred = false) {
     const swipesCol = collection(this.db, 'rooms', this.session.roomCode, 'swipes')
     await setDoc(doc(swipesCol, `${this.uid}_${nameId}`), {
       uid: this.uid, nameId, decision, at: serverTimestamp(),
+      ...(starred && decision === 'like' ? { starred: true } : {}),
     })
     if (decision !== 'like') return { matched: false }
     const partnerUids = (this.room?.parentUids || []).filter((u) => u !== this.uid)
@@ -204,6 +205,8 @@ export class FirebaseStore {
         // land on the same doc and the match is created exactly once.
         await setDoc(doc(this.db, 'rooms', this.session.roomCode, 'matches', nameId), {
           nameId, at: serverTimestamp(), by: [this.uid, partner],
+          // Super-likes stay hidden until here: the match doc is the first place they surface.
+          starredBy: [starred ? this.uid : null, theirs.data().starred === true ? partner : null].filter(Boolean),
         })
         return { matched: true }
       }
@@ -216,7 +219,7 @@ export class FirebaseStore {
       query(collection(this.db, 'rooms', this.session.roomCode, 'matches')),
       (snap) => {
         const matches = []
-        snap.forEach((d) => matches.push({ nameId: d.id, at: d.data().at?.toMillis?.() || Date.now() }))
+        snap.forEach((d) => matches.push({ nameId: d.id, at: d.data().at?.toMillis?.() || Date.now(), starredBy: d.data().starredBy || [] }))
         matches.sort((a, b) => b.at - a.at)
         cb(matches)
       },

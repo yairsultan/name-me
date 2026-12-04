@@ -1,7 +1,7 @@
 import React from 'react'
 import { TIER_LABELS } from '../names.js'
 
-export default function MatchOverlay({ name, partnerName, onClose, onGoMatches }) {
+export default function MatchOverlay({ name, starredBy = [], partnerName, onClose, onGoMatches }) {
   return (
     <div className="overlay" role="dialog" aria-label="יש התאמה">
       <span className="sparkle" style={{ top: '10%', right: '14%' }}>✦</span>
@@ -13,6 +13,7 @@ export default function MatchOverlay({ name, partnerName, onClose, onGoMatches }
 
       <div className="match-title">יש שם!</div>
       <div className="match-sub">שניכם אהבתם את השם</div>
+      {starredBy.length > 0 && <div className="match-star">{starredBy.length === 2 ? '★★ סופר לייק משניכם' : '★ מישהו שם עליו סופר לייק'}</div>}
       <div className="matchname">
         <div className="n">{name.name}</div>
         <div className="m">{TIER_LABELS[name.popularityTier]} · מקום #{name.popularityRank}</div>

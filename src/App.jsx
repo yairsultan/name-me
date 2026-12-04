@@ -169,6 +169,7 @@ export default function App() {
       {celebration && celebrationName && (
         <MatchOverlay
           name={celebrationName}
+          starredBy={celebration.starredBy || []}
           partnerName={store.partnerName}
           onClose={() => setCelebration(null)}
           onGoMatches={() => { setCelebration(null); setTab('matches') }}
