@@ -1,4 +1,4 @@
-const CACHE = 'yesh-shem-v4'
+const CACHE = 'yesh-shem-v5'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (e) => {
