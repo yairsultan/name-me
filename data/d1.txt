@@ -1,0 +1,105 @@
+עמנואל|Emanuel|עברי מקראי|אל איתנו|biblical,God,international
+טוהר|Tohar|עברי|ניקיון, טוהר|purity,modern
+תהילה|Tehila|עברי מקראי|שבח, הלל|praise,biblical,gentle
+רום|Rom|עברי|גובה, רום|high,short,modern
+ניתאי|Nitai|עברי|לא ודאי (שם מודרני)|modern
+אפרת|Efrat|עברי מקראי|פוריה, מקום בבית לחם|biblical,place,fertile
+הדסה|Hadasa|עברי מקראי|עץ הדס (שמה העברי של אסתר)|biblical,tree,plant
+אלישבע|Elisheva|עברי מקראי|אלוהי שבועה|biblical,God,vintage
+נתן|Natan|עברי מקראי|נתן, מתנה|biblical,gift,short
+נתנאל|Netanel|עברי מקראי|אלוהים נתן|biblical,God,gift
+מאור|Maor|עברי|מאור, אור|light,short
+שי-לי|Shirley|עברי|מתנה שלי|gift,modern
+אלון|Alon|עברי מקראי|עץ האלון|tree,nature,strength
+עדי|Adi|עברי|קישוט, תכשיט|jewel,short,modern
+אבישג|Avishag|עברי מקראי|אבי טעות? לא ודאי|biblical,vintage
+בן|Ben|עברי|בן|short,family
+נאיה|Naya|עברי|לא ודאי, אולי יפה|modern,short,gentle
+אלמה|Alma|עברי מקראי|נערה צעירה|biblical,modern,gentle
+נהוראי|Nehorai|ארמי|אור|light,modern
+עופרי|Ofri|עברי|צעיר של איל|animal,nature,modern
+ליב|Liv|סקנדינבי/עברי|חיים, הגנה (לא ודאי)|international,short,modern
+ניב|Niv|עברי|דיבור, שפה|speech,short,modern
+גיא|Guy|עברי|עמק|nature,valley,short
+הילה|Hila|עברי|הילה של אור|light,modern,gentle
+תהל|Tehal|עברי|שבח (מקור תהילה)|praise,modern
+דבורה|Dvora|עברי מקראי|דבורה, חרוצה|biblical,animal,vintage
+בר|Bar|ארמי/עברי|בן, תבואה|short,modern,nature
+הדר|Hadar|עברי|הדר, יופי|beauty,modern
+רני|Rani|עברי|שירה, רינה|music,joy,short
+נוה|Noa-ve|עברי|מקום מרעה, נווה|nature,place,gentle
+אמילי|Emily|לטיני|חרוצה, מתחרה (לא ודאי)|international,modern
+נעמה|Naama|עברי מקראי|נעימה|biblical,sweet,gentle
+אופיר|Ofir|עברי מקראי|מקום זהב, ארץ אופיר|biblical,gold,place
+דור|Dor|עברי|דור, תקופה|short,modern
+ירדן|Yarden|עברי מקראי|נהר הירדן|water,nature,place
+ליאן|Lian|סיני/עברי|לי + אן, או עץ (לא ודאי)|international,modern
+הללי|Halelli|עברי|הללי, שבחי|praise,modern
+ליאו|Leo|לטיני|אריה|animal,strength,international
+הדס|Hadas|עברי מקראי|עץ ההדס|tree,plant,biblical,short
+זיו|Ziv|עברי|זוהר, זיו|light,short,modern
+צבי|Tzvi|עברי מקראי|צבי, חיה אצילה|animal,biblical,vintage
+שילה|Shila|עברי מקראי|מקום מקראי|biblical,place,gentle
+נבו|Nevo|עברי מקראי|הר נבו|mountain,biblical,short
+ריי|Rey|אנגלי|קרן אור (Ray)|international,light,short
+מלאכי|Malachi|עברי מקראי|שליחי, מלאכי|biblical,angel,prophet
+נחמה|Nehama|עברי|נחמה, ניחום|comfort,vintage
+אלי|Eli|עברי מקראי|עליון, אלוהי|biblical,God,short
+נריה|Neria|עברי מקראי|נר ה'|light,God,biblical
+גבריאל|Gavriel|עברי מקראי|אלוהים גבר, גיבור אלוהים|biblical,angel,strength,God
+תום|Tom|עברי|תם, ישר|honest,short,modern
+אריה|Aryeh|עברי מקראי|אריה|animal,strength,biblical
+שלום|Shalom|עברי|שלום|peace,vintage
+אוריאל|Uriel|עברי מקראי|אור האל|light,God,angel,biblical
+ברכה|Bracha|עברי|ברכה|blessing,vintage
+עדן|Eden|עברי מקראי|גן עדן, תענוג|biblical,paradise,modern
+זוהר|Zohar|עברי|זוהר, אור|light,modern
+מיקה|Mika|בינלאומי/עברי|מי כמו אל? או יפן: ריח יפה (לא ודאי)|international,short,modern
+אלחנן|Elhanan|עברי מקראי|אל חנן, אלוהים חנן|biblical,God,grace
+רועי|Roi|עברי|רועה שלי|vintage,modern
+ים|Yam|עברי|ים|water,nature,short
+יהב|Yahav|עברי מקראי|מה שניתן, נטל|biblical,gift,short
+ליאל|Liel|עברי|לי אל, אלוהים שלי|God,modern
+אביטל|Avital|עברי מקראי|אבי טל|biblical,dew,vintage
+חוה|Hava|עברי מקראי|חיה, אם כל חי|biblical,vintage,life
+ראם|Re'em|עברי מקראי|שור בר|animal,strength,biblical
+עומרי|Omri|עברי מקראי|אלומה שלי|biblical,nature,modern
+רון|Ron|עברי|שיר, רינה|music,joy,short
+שיר|Shir|עברי|שיר|music,short,modern
+ידידיה|Yedidya|עברי מקראי|אהוב ה'|biblical,God,love
+נחמן|Nahman|עברי|מנחם, מנחם|comfort,vintage
+אביה|Avia|עברי מקראי|ה' אבי|biblical,God
+עוז|Oz|עברי|עוז, כוח|strength,short
+צפורה|Tzipora|עברי מקראי|ציפור|biblical,bird,nature,vintage
+אלרואי|Elroi|עברי מקראי|אל רואי|biblical,God
+ליאור|Lior|עברי|האור שלי|light,modern
+נדב|Nadav|עברי מקראי|נדיב, נדב|biblical,generous,short
+שוהם|Shoham|עברי מקראי|אבן חן|gem,biblical,short
+שייה|Shaya|עברי|ישעיהו (קיצור)|biblical,short
+עידן|Idan|עברי|עידן, תקופה|modern,short
+שושנה|Shoshana|עברי|שושנה, פרח|flower,nature,vintage
+אליעזר|Eliezer|עברי מקראי|אלוהי עזר|biblical,God,vintage
+רוי|Roy|אנגלי/עברי|מלך (צרפתית), אדום|international,short,modern
+אריאה|Ariah|עברי|אריה (נקבה)|animal,strength,modern
+אביתר|Evyatar|עברי מקראי|אבי יתר|biblical,vintage
+כרמל|Carmel|עברי מקראי|הר הכרמל, כרם|mountain,nature,place
+מוריה|Moriya|עברי מקראי|הר המוריה|biblical,mountain,place
+אן|An|בינלאומי|חן (צורת אנה)|international,short
+יהושע|Yehoshua|עברי מקראי|ה' מושיע|biblical,God,leader
+יגל|Yagel|עברי|יגיל, ישמח|joy,short
+לוי|Levi|עברי מקראי|חבר, מצורף (לא ודאי)|biblical,tribe
+רותם|Rotem|עברי מקראי|שיח המדבר|plant,nature,biblical
+גל|Gal|עברי|גל|water,sea,short
+דן|Dan|עברי מקראי|שפט, דן|biblical,tribe,short
+אביאל|Aviel|עברי מקראי|אבי אל|biblical,God
+מיכאלה|Michaela|עברי|מי כאל (נקבה)|biblical,God,international
+שולמית|Shulamit|עברי מקראי|שלמה, בשלום|biblical,peace,vintage
+פנחס|Pinhas|עברי מקראי|לא ודאי (מצרי: הכושי, או פה נחש)|biblical,vintage
+טל|Tal|עברי|טל|dew,nature,short
+פלג|Peleg|עברי מקראי|נחל, פלג|water,biblical,short
+אליאב|Eliav|עברי מקראי|אלוהים אב|biblical,God
+מאורי|Maori|עברי|מאור שלי|light,modern
+אמיתי|Amitai|עברי מקראי|אמת ה'|biblical,truth,God
+סול|Sol|לטיני|שמש|international,light,short
+יולי|Yuli|בינלאומי|מיולי / יוליוס|international,modern,short
+אלעזר|Elazar|עברי מקראי|אלוהים עזר|biblical,God,vintage
