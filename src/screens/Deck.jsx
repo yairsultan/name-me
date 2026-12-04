@@ -41,6 +41,7 @@ export default function Deck({ store, names, room, session }) {
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
   const [frozenBack, setFrozenBack] = useState(null) // back card content during the swap
   const [riseId, setRiseId] = useState(null) // front card playing its rise-in animation
+  const pinnedIds = useRef([])
   const unfreezeTimer = useRef(null)
   const cardRef = useRef(null)
   const likeStampRef = useRef(null)
@@ -57,7 +58,19 @@ export default function Deck({ store, names, room, session }) {
 
   const pool = useMemo(() => {
     if (!swipes) return []
-    return orderPool(filterPool(names, swipes, filters), filters.order || 'popularity', store.roomCode || 'local')
+    const order = filters.order || 'adaptive'
+    // Per-parent seed: each parent gets their own adaptive order in a shared room.
+    const seed = order === 'adaptive' ? `${store.roomCode || 'local'}|${store.uid || ''}` : store.roomCode || 'local'
+    const ordered = orderPool(filterPool(names, swipes, filters), order, seed, swipes)
+    if (order !== 'adaptive') return ordered
+    // Keep the two cards already on screen (front + pre-rendered back) in place
+    // when taste updates, so the next card never changes under the parent's eye.
+    const byId = new Map(ordered.map((n) => [n.id, n]))
+    const pinned = pinnedIds.current.map((id) => byId.get(id)).filter(Boolean).slice(0, 2)
+    const pinSet = new Set(pinned.map((n) => n.id))
+    const result = [...pinned, ...ordered.filter((n) => !pinSet.has(n.id))]
+    pinnedIds.current = result.slice(0, 2).map((n) => n.id)
+    return result
   }, [names, swipes, filters, store])
 
   const letters = useMemo(() => [...new Set(names.filter((n) => !n.custom).map((n) => n.letter))].sort((a, b) => a.localeCompare(b, 'he')), [names])
@@ -191,7 +204,7 @@ export default function Deck({ store, names, room, session }) {
           {Object.entries(ORDER_LABELS).map(([key, label]) => (
             <button
               key={key}
-              className={`fchip ${(filters.order || 'popularity') === key ? 'on2' : ''}`}
+              className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`}
               onClick={() => setOrder(key)}
             >
               {label}
@@ -347,7 +360,7 @@ export default function Deck({ store, names, room, session }) {
               <div className="fl">סדר הצגה</div>
               <div className="fchips">
                 {Object.entries(ORDER_LABELS).map(([key, label]) => (
-                  <button key={key} className={`fchip ${(filters.order || 'popularity') === key ? 'on2' : ''}`} onClick={() => setOrder(key)}>
+                  <button key={key} className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`} onClick={() => setOrder(key)}>
                     {label}
                   </button>
                 ))}
