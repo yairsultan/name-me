@@ -225,8 +225,13 @@ export class FirebaseStore {
     }
     const partnerUids = (this.room?.parentUids || []).filter((u) => u !== this.uid)
     for (const partner of partnerUids) {
-      const theirs = await getDoc(doc(swipesCol, `${partner}_${nameId}`))
-      if (theirs.exists() && theirs.data().decision === 'like') {
+      // A like on a merged spelling counts as a like on the kept name.
+      let theirs = null
+      for (const id of [nameId, ...(this.aliases?.[nameId] || [])]) {
+        const snap = await getDoc(doc(swipesCol, `${partner}_${id}`))
+        if (snap.exists() && snap.data().decision === 'like') { theirs = snap; break }
+      }
+      if (theirs) {
         // Deterministic doc id: if both swipe in the same second, both writes
         // land on the same doc and the match is created exactly once.
         await setDoc(doc(this.db, 'rooms', this.session.roomCode, 'matches', nameId), {

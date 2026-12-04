@@ -56,6 +56,7 @@ export default function App() {
   useEffect(() => {
     Promise.all([createStore(), loadNames()])
       .then(([s, n]) => {
+        s.aliases = Object.fromEntries(n.filter((x) => x.aka?.length).map((x) => [x.id, x.aka]))
         setStore(s)
         setNames(n)
         setAuthed(s.mode === 'local' || !!s.authenticated)
