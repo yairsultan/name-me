@@ -21,7 +21,7 @@ function CardFace({ entry, family }) {
   )
 }
 
-export default function Deck({ store, names, room, session }) {
+export default function Deck({ store, names, room, session, onCount }) {
   const [swipes, setSwipes] = useState(null)
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], genders: ['M', 'U'] })
   const [showFilters, setShowFilters] = useState(false)
@@ -71,6 +71,8 @@ export default function Deck({ store, names, room, session }) {
   const total = useMemo(() => totalInFilter(names, filters), [names, filters])
   const done = total - pool.length
   const current = pool[0]
+  const countText = `${done + 1 > total ? total : done + 1} / ${total}`
+  useEffect(() => { onCount?.(countText); return () => onCount?.('') }, [countText])
   const activeFilters = (filters.tiers?.length && filters.tiers.length < 4 ? 1 : 0) + (filters.styles?.length ? 1 : 0) + (filters.syl?.length ? 1 : 0) + (filters.letters?.length ? 1 : 0)
 
   const MAX_STARS = 5
@@ -208,7 +210,6 @@ export default function Deck({ store, names, room, session }) {
             {activeFilters > 0 && <b>{activeFilters}</b>}
           </button>
         </div>
-        <div className="count">{done + 1 > total ? total : done + 1} / {total}</div>
       </div>
 
       <div className="deck">
@@ -282,7 +283,6 @@ export default function Deck({ store, names, room, session }) {
         </>
       )}
 
-      <button className="addname" onClick={() => setShowAdd(true)}>＋ הוספת שם משלכם</button>
 
       {showAdd && (
         <>
@@ -313,6 +313,7 @@ export default function Deck({ store, names, room, session }) {
           <div className="sheet sheet-scroll">
             <h2>סינון השמות</h2>
             <div className="sub">הפילטרים משותפים לשני ההורים</div>
+            <button className="addname" onClick={() => { setShowFilters(false); setShowAdd(true) }}>＋ הוספת שם משלכם</button>
             <div className="fgroup">
               <div className="fl">פופולריות (לפי נתוני הלמ"ס)</div>
               <div className="fchips">
