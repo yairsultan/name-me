@@ -1,9 +1,11 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import GuestApp from './guest/GuestApp.jsx'
 import './styles.css'
 
-createRoot(document.getElementById('root')).render(<App />)
+const familyCode = new URLSearchParams(window.location.search).get('family')
+createRoot(document.getElementById('root')).render(familyCode ? <GuestApp code={familyCode} /> : <App />)
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
