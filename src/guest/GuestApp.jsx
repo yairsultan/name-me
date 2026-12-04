@@ -3,6 +3,7 @@ import { loadNames, orderPool, normalizeName, TIER_LABELS, GENDER_LABELS, GENDER
 import { GuestStore } from './guestStore.js'
 import { listenFamily, guestPick, guestUnpick } from '../familyData.js'
 import FamilyTable from './FamilyTable.jsx'
+import Tour, { GUEST_TOUR } from '../components/Tour.jsx'
 
 const AVATARS = ['🦊', '🐼', '🐯', '🦁', '🐨', '🐸', '🦄', '🐙', '🦉', '🐻', '🐰', '🐥']
 const MAX_PICKS = 10
@@ -24,6 +25,9 @@ export default function GuestApp({ code }) {
   const [toast, setToast] = useState('')
   const [err, setErr] = useState('')
   const [showAdd, setShowAdd] = useState(false)
+  const [tour, setTour] = useState(false)
+  const [also, setAlso] = useState('')
+  const seenPicks = useRef(null)
   const [q, setQ] = useState('')
   const busy = useRef(false)
 
@@ -49,6 +53,25 @@ export default function GuestApp({ code }) {
     if (!store || !me) return
     return listenFamily(store.db, code, (g) => { setGuests(g); const mine = g.find((x) => x.uid === store.uid); if (mine) { setMe(mine); if (mine.blocked) setPhase('blocked'); else setPhase((p) => (p === 'blocked' ? 'deck' : p)) } }, setPicks)
   }, [store, !!me])
+
+  const namesById = useMemo(() => Object.fromEntries(names.map((n) => [n.id, n])), [names])
+
+  // First-join tour (flag lives on the guest doc).
+  useEffect(() => { if (phase === 'deck' && me && me.tourSeen === false && view === 'deck') setTour(true) }, [phase, me?.tourSeen, view])
+
+  // Other guests picking the same name: soft toast for the earlier picker.
+  useEffect(() => {
+    if (!store) return
+    const prev = seenPicks.current
+    seenPicks.current = new Set(picks.map((p) => p.id))
+    if (!prev) return
+    const mine = new Set(picks.filter((p) => p.uid === store.uid).map((p) => p.nameId))
+    const fresh = picks.filter((p) => !prev.has(p.id) && p.uid !== store.uid && mine.has(p.nameId))
+    if (fresh.length) {
+      const g = guests.find((x) => x.uid === fresh[0].uid)
+      flash(`${g?.name || 'מישהו'} גם בחר/ה את ${namesById[fresh[0].nameId]?.name || fresh[0].nameId}`)
+    }
+  }, [picks])
 
   const myPicks = useMemo(() => new Set(picks.filter((p) => p.uid === store?.uid).map((p) => p.nameId)), [picks, store])
   const pool = useMemo(() => {
@@ -84,7 +107,11 @@ export default function GuestApp({ code }) {
         const next = [...passed, entry.id]
         setPassed(next); localStorage.setItem(`yesh-shem:gpass:${code}`, JSON.stringify(next))
       } else {
-        try { await guestPick(store.db, code, store.uid, me, entry.id, kind === 'star') } catch (e) { console.error(e); flash('לא הצלחנו לשמור, נסו שוב') }
+        try {
+          const others = picks.filter((p) => p.nameId === entry.id && p.uid !== store.uid).map((p) => guests.find((g) => g.uid === p.uid)?.name).filter(Boolean)
+          await guestPick(store.db, code, store.uid, me, entry.id, kind === 'star')
+          if (others.length) { setAlso(`גם ${others.join(' ו')} בחר/ה את ${entry.name}! 🥂`); setTimeout(() => setAlso(''), 2800) }
+        } catch (e) { console.error(e); flash('לא הצלחנו לשמור, נסו שוב') }
       }
       setLeaving(null); busy.current = false
     }, 240)
@@ -99,13 +126,16 @@ export default function GuestApp({ code }) {
 
   async function addFromSheet(nameId, custom) {
     if (picksLeft <= 0) return flash('הגעתם ל-10 המלצות. אפשר למחוק אחת בשולחן 🥂')
-    try { await guestPick(store.db, code, store.uid, me, nameId, false, custom); setShowAdd(false); setQ(''); flash('נוסף להמלצות שלכם') } catch (e) { console.error(e); flash('לא הצלחנו לשמור, נסו שוב') }
+    try {
+      const others = picks.filter((p) => p.nameId === nameId && p.uid !== store.uid).map((p) => guests.find((g) => g.uid === p.uid)?.name).filter(Boolean)
+      await guestPick(store.db, code, store.uid, me, nameId, false, custom); setShowAdd(false); setQ('')
+      if (others.length) { setAlso(`גם ${others.join(' ו')} בחר/ה את ${namesById[nameId]?.name || nameId}! 🥂`); setTimeout(() => setAlso(''), 2800) } else flash('נוסף להמלצות שלכם')
+    } catch (e) { console.error(e); flash('לא הצלחנו לשמור, נסו שוב') }
   }
 
   const tableOps = {
     deletePick: (g, p) => guestUnpick(store.db, code, store.uid, me, p.nameId),
   }
-  const namesById = useMemo(() => Object.fromEntries(names.map((n) => [n.id, n])), [names])
 
   if (phase === 'loading') return <div className="app"><div className="center-spin">טוען…</div></div>
   if (phase === 'invalid') return <div className="app"><div className="empty"><div className="big">🥂</div><div style={{ fontWeight: 700, fontSize: 18, color: 'var(--ink)' }}>הקישור לא פעיל</div><div style={{ marginTop: 6 }}>בקשו מההורים קישור חדש.</div></div></div>
@@ -176,6 +206,8 @@ export default function GuestApp({ code }) {
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
       {toast && <div className="toast">{toast}</div>}
+      {also && <div className="alsopop">{also}</div>}
+      {tour && <Tour steps={GUEST_TOUR} onDone={() => { setTour(false); store.markTourSeen().catch(console.error) }} />}
       {showAdd && (
         <>
           <div className="sheet-back" onClick={() => setShowAdd(false)} />

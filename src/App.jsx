@@ -11,6 +11,7 @@ import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
 import FamilyInvite from './components/FamilyInvite.jsx'
 import { makeCustomEntry } from './names.js'
+import Tour, { PARENT_TOUR } from './components/Tour.jsx'
 import FamilyTable from './guest/FamilyTable.jsx'
 import { listenFamily, parentDeletePick, parentDeleteGuestPicks, parentBlockGuest, parentRemoveGuest } from './familyData.js'
 import MatchOverlay from './components/MatchOverlay.jsx'
@@ -37,6 +38,9 @@ export default function App() {
   const [codeCopied, setCodeCopied] = useState(false)
   const [showFamily, setShowFamily] = useState(false)
   const [showTable, setShowTable] = useState(false)
+  const [tourOn, setTourOn] = useState(false)
+  const [tourSeen, setTourSeen] = useState(true) // true until we know, so nothing flashes
+  const [lastSeenFam, setLastSeenFam] = useState(Date.now())
   const [fGuests, setFGuests] = useState([])
   const [fPicks, setFPicks] = useState([])
   const [confirmRestart, setConfirmRestart] = useState(false)
@@ -87,6 +91,30 @@ export default function App() {
     if (!store || !session || !room?.familyCode) return
     return store.onFamilyLink(room.familyCode, setLink)
   }, [store, session, room?.familyCode])
+
+  // Tour flag + "seen recommendations" marker, stored per user (localStorage as cache).
+  useEffect(() => {
+    if (!store || store.mode !== 'firebase' || !session) return
+    const k = `yesh-shem:famtour:${store.uid}`
+    const kl = `yesh-shem:famseen:${store.uid}`
+    setTourSeen(localStorage.getItem(k) === '1')
+    setLastSeenFam(Number(localStorage.getItem(kl)) || 0)
+    store.getUserSettings().then((u) => {
+      if (u.familyTourSeen) { localStorage.setItem(k, '1'); setTourSeen(true) } else if (localStorage.getItem(k) !== '1') setTourSeen(false)
+      if (u.lastSeenFamilyAt) { const t = u.lastSeenFamilyAt.toMillis ? u.lastSeenFamilyAt.toMillis() : Number(u.lastSeenFamilyAt); setLastSeenFam((x) => Math.max(x, t)) }
+    })
+  }, [store, session])
+  const finishTour = () => {
+    setTourOn(false); setTourSeen(true)
+    localStorage.setItem(`yesh-shem:famtour:${store.uid}`, '1')
+    store.setUserSettings({ familyTourSeen: true }).catch(console.error)
+  }
+  const markFamSeen = () => {
+    const t = Date.now(); setLastSeenFam(t)
+    localStorage.setItem(`yesh-shem:famseen:${store.uid}`, String(t))
+    store.setUserSettings({ lastSeenFamilyAt: t }).catch(console.error)
+  }
+  const newRecs = fPicks.filter((p) => (p.at || 0) > lastSeenFam).length
 
   // Recommendations (parents only; rules enforce it). Live while a link exists.
   useEffect(() => {
@@ -160,15 +188,18 @@ export default function App() {
         <div className="logo" dir="ltr">NameMe</div>
         <div className="appbtns">
           {tab === 'deck' && deckCount && <div className="count">{deckCount}</div>}
-          <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear /></button>
+          <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear />{store.mode === 'firebase' && !tourSeen && <span className="gearnew">חדש</span>}</button>
           {store.mode === 'firebase' && (
-            <button className="iconbtn fam" title="השולחן המשפחתי" aria-label="השולחן המשפחתי" onClick={() => (link ? setShowTable(true) : setShowFamily(true))}>🥂</button>
+            <button className="iconbtn fam" title="השולחן המשפחתי" aria-label="השולחן המשפחתי" onClick={() => { if (link) { setShowTable(true); markFamSeen() } else setShowFamily(true) }}>🥂{newRecs > 0 && !showTable && <span className="famdot" />}</button>
           )}
         </div>
       </header>
 
       {store.mode === 'local' && (
         <div className="demobanner">מצב הדגמה (מכשיר אחד) - אחרי חיבור Firebase תוכלו לגלול כזוג משני טלפונים</div>
+      )}
+      {store.mode === 'firebase' && !tourSeen && !tourOn && (
+        <div className="softbanner"><span><b>חדש:</b> אפשר להזמין את המשפחה להמליץ על שמות 🥂</span><button onClick={() => setTourOn(true)}>להסבר</button><button onClick={finishTour} aria-label="סגירה">✕</button></div>
       )}
       {store.mode === 'firebase' && !store.partnerJoined && (
         <div className="waiting">
@@ -227,6 +258,9 @@ export default function App() {
               <button className="srow" onClick={() => { setShowSettings(false); setTab('deck'); setAddSignal((n) => n + 1) }}><span>הוספת שם משלכם</span><span className="sv">‹</span></button>
             </div>
             {store.mode === 'firebase' && store.roomCode && (
+              <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setTourOn(true) }}><span>הדרכה: הזמנת המשפחה</span><span className="sv">‹</span></button></div>
+            )}
+            {store.mode === 'firebase' && store.roomCode && (
               <div className="sgrp famgrp">
                 <button className="srow" onClick={() => { setShowSettings(false); setShowFamily(true) }}><span>🍽️ הזמנת המשפחה להמליץ</span><span className="sv">‹</span></button>
               </div>
@@ -245,6 +279,8 @@ export default function App() {
           </div>
         </>
       )}
+      {tourOn && <Tour steps={PARENT_TOUR} onDone={finishTour} />}
+
       {showTable && link && (
         <div className="tableover">
           <FamilyTable
@@ -262,7 +298,7 @@ export default function App() {
                 await store.addName(makeCustomEntry(nameId, 'U', by))
               },
             }}
-            onBack={() => setShowTable(false)}
+            onBack={() => { setShowTable(false); markFamSeen() }}
             onInvite={() => setShowFamily(true)}
           />
         </div>

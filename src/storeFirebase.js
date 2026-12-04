@@ -286,6 +286,14 @@ export class FirebaseStore {
     })
   }
 
+  // Per-user flags (users/{uid}): familyTourSeen, lastSeenFamilyAt. Own doc only.
+  async getUserSettings() {
+    try { const s = await getDoc(doc(this.db, 'users', this.uid)); return s.exists() ? s.data() : {} } catch { return {} }
+  }
+  async setUserSettings(partial) {
+    await setDoc(doc(this.db, 'users', this.uid), partial, { merge: true })
+  }
+
   // Custom names live as a map on the room doc (customNames.<id>) rather than a
   // new subcollection, so they need no Firestore rule changes: members may
   // already update their room doc. Per-key dotted writes never clobber each
