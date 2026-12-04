@@ -9,6 +9,7 @@ const ADMIN_EMAIL = 'yair.sultanv@gmail.com'
 import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
+import FamilyInvite from './components/FamilyInvite.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
 import { IconDeck, IconHeart, IconStar, IconLeave, IconWhatsApp, IconGear } from './components/icons.jsx'
 import { whatsappShareUrl } from './invite.js'
@@ -31,6 +32,9 @@ export default function App() {
   const [addSignal, setAddSignal] = useState(0)
   const [fam, setFam] = useState('')
   const [codeCopied, setCodeCopied] = useState(false)
+  const [showFamily, setShowFamily] = useState(false)
+  const [link, setLink] = useState(null)
+  const [familyParam] = useState(() => new URLSearchParams(window.location.search).get('family') || '')
   const seenMatchIds = useRef(new Set())
   useEffect(() => { setFam(room?.familyName || '') }, [room?.familyName])
   const matchesReady = useRef(false)
@@ -65,6 +69,13 @@ export default function App() {
     return () => { offMatches(); offRoom() }
   }, [store, session])
 
+  // Family link state (only when the room has one); stays invisible otherwise.
+  useEffect(() => {
+    setLink(null)
+    if (!store || !session || !room?.familyCode) return
+    return store.onFamilyLink(room.familyCode, setLink)
+  }, [store, session, room?.familyCode])
+
   // CBS pool plus names the parents typed in (synced through the room doc).
   const allNames = useMemo(() => {
     if (!names) return null
@@ -77,6 +88,12 @@ export default function App() {
     const byId = Object.fromEntries(allNames.map((n) => [n.id, n]))
     return matches.map((m) => ({ ...m, name: byId[m.nameId] })).filter((m) => m.name)
   }, [matches, allNames])
+
+  if (familyParam) {
+    return (
+      <div className="app"><div className="empty"><div className="big">🥂</div><div style={{ fontWeight: 700, fontSize: 18 }}>ההזמנה כמעט מוכנה</div><div style={{ marginTop: 6 }}>הכניסה לשולחן המשפחתי תיפתח בקרוב. נסו שוב בעוד כמה ימים.</div></div></div>
+    )
+  }
 
   if (fatal) return <div className="app"><div className="empty"><div className="big">😕</div><div>{fatal}</div></div></div>
   if (!store || !names) return <div className="app"><div className="center-spin">טוען…</div></div>
@@ -124,6 +141,9 @@ export default function App() {
         <div className="logo" dir="ltr">NameMe</div>
         <div className="appbtns">
           {tab === 'deck' && deckCount && <div className="count">{deckCount}</div>}
+          {link && link.active !== false && (
+            <button className="iconbtn fam" title="השולחן המשפחתי" aria-label="השולחן המשפחתי" onClick={() => setShowFamily(true)}>🥂</button>
+          )}
           <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear /></button>
         </div>
       </header>
@@ -186,6 +206,11 @@ export default function App() {
               <button className="srow" onClick={() => { setShowSettings(false); setTab('deck'); setAddSignal((n) => n + 1) }}><span>הוספת שם משלכם</span><span className="sv">‹</span></button>
             </div>
             {store.mode === 'firebase' && store.roomCode && (
+              <div className="sgrp famgrp">
+                <button className="srow" onClick={() => { setShowSettings(false); setShowFamily(true) }}><span>🍽️ הזמנת המשפחה להמליץ</span><span className="sv">‹</span></button>
+              </div>
+            )}
+            {store.mode === 'firebase' && store.roomCode && (
               <div className="sgrp">
                 <a className="srow" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer"><span>הזמנת בן/בת זוג</span><span className="sv"><span dir="ltr">{store.roomCode}</span><span>‹</span></span></a>
               </div>
@@ -197,6 +222,9 @@ export default function App() {
             <div className="snote">ההתקדמות נשמרת. אפשר לחזור עם קוד החדר</div>
           </div>
         </>
+      )}
+      {showFamily && (
+        <FamilyInvite store={store} link={link} parentNames={room?.parentNames} onClose={() => setShowFamily(false)} />
       )}
       {celebration && celebrationName && (
         <MatchOverlay

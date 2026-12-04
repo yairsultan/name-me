@@ -435,3 +435,15 @@ input { font-family: inherit; }
 .sheet h2, .sheet, .srow, .sseg button, .sinput { font-family: 'Heebo', system-ui, sans-serif; }
 .herotitle { font-family: 'Fredoka', 'Heebo', sans-serif; font-weight: 600; }
 .herotitle em { color: var(--blue, #5BA8DE); }
+
+/* ---------- family invite ---------- */
+.appbtns .iconbtn.fam { background: #fff; box-shadow: 0 0 0 2px var(--blue); font-size: 17px; }
+.sgrp.famgrp { box-shadow: 0 0 0 2px var(--blue), 0 8px 22px rgba(91, 168, 222, .25); }
+.sgrp.famgrp .srow { font-weight: 700; }
+.famsheet .famlist { background: #fff; border-radius: 18px; padding: 14px 16px; margin-top: 12px; font-size: 14.5px; line-height: 1.8; }
+.famsheet .famnote { font-size: 13px; color: var(--ink-soft); margin-top: 12px; text-align: center; }
+.famsheet .cta.wa { background: #25D366; box-shadow: 0 10px 24px rgba(37, 211, 102, .35); display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: #fff; }
+.famrow { display: flex; gap: 10px; margin-top: 10px; }
+.chipbtn { flex: 1; background: var(--sand); color: var(--blue-dark, #3E8CC4); border-radius: 99px; padding: 12px; font-size: 14px; font-weight: 600; }
+.chipbtn.danger { background: #FDE8EE; color: #B5546F; }
+.chipbtn.danger.on { background: #B5546F; color: #fff; }

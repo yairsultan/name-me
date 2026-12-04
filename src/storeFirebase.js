@@ -24,6 +24,13 @@ function saveSession(s) {
   else localStorage.removeItem(SESSION_KEY)
 }
 
+const LINK_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+function makeFamilyCode() {
+  const a = new Uint32Array(12)
+  crypto.getRandomValues(a)
+  return Array.from(a, (x) => LINK_ALPHABET[x % LINK_ALPHABET.length]).join('')
+}
+
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ'
 function makeCode() {
   const letters = Array.from({ length: 2 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')
@@ -242,7 +249,7 @@ export class FirebaseStore {
       const uids = (this.room.parentUids || []).filter((u) => parents[u])
       const parentNames = (uids.length ? uids.map((u) => parents[u]) : Object.values(parents)).map((p) => p.name)
       const customNames = Object.values(this.room.customNames || {})
-      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], genders: ['M', 'U'] }, parentNames, customNames, familyName: this.room.familyName || '' })
+      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], genders: ['M', 'U'] }, parentNames, customNames, familyName: this.room.familyName || '', familyCode: this.room.familyCode || '' })
     })
   }
 
@@ -262,6 +269,43 @@ export class FirebaseStore {
   // doc, same member-update permission as filters.
   async setFamilyName(familyName) {
     await updateDoc(this.roomRef(), { familyName })
+  }
+
+  // ---- Family link (guests recommend names; they never see the room) --------
+  // The link lives in familyLinks/{code}: it holds no room code. The room only
+  // points to it (rooms.familyCode), so guests can never reach the room.
+  async createFamilyLink(oldCode) {
+    const code = makeFamilyCode()
+    const parents = this.room?.parents || {}
+    const uids = (this.room?.parentUids || [this.uid])
+    const parentNames = uids.map((u) => parents[u]?.name).filter(Boolean)
+    const ref = doc(this.db, 'familyLinks', code)
+    await setDoc(ref, {
+      active: true, parentUids: [this.uid], parentNames,
+      familyName: this.room?.familyName || '', createdAt: serverTimestamp(),
+    })
+    if (uids.length > 1) await updateDoc(ref, { parentUids: uids })
+    await updateDoc(this.roomRef(), { familyCode: code })
+    if (oldCode) { try { await updateDoc(doc(this.db, 'familyLinks', oldCode), { active: false }) } catch { /* already gone */ } }
+    return code
+  }
+
+  async revokeFamilyLink(code) {
+    await updateDoc(doc(this.db, 'familyLinks', code), { active: false })
+  }
+
+  // Live link state. Also lets the creating parent add the partner to the link
+  // when the partner joined the room after the link was made.
+  onFamilyLink(code, cb) {
+    return onSnapshot(doc(this.db, 'familyLinks', code), (snap) => {
+      if (!snap.exists()) { cb(null); return }
+      const data = snap.data()
+      cb({ code, ...data })
+      const roomUids = this.room?.parentUids || []
+      if ((data.parentUids || []).includes(this.uid) && roomUids.some((u) => !(data.parentUids || []).includes(u))) {
+        updateDoc(snap.ref, { parentUids: roomUids }).catch(console.error)
+      }
+    }, () => cb(null))
   }
 
   async leave() {
