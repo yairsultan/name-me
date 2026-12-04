@@ -8,15 +8,26 @@ export const SHOW_MEANINGS = false
 // by id, so existing decisions are untouched.
 
 export const TIER_LABELS = { 1: 'נפוץ מאוד', 2: 'נפוץ', 3: 'בינוני', 4: 'נדיר' }
-export const GENDER_LABELS = { M: 'בן', F: 'בת', U: 'ניטרלי' }
-export const MODE_LABELS = { boys: 'בנים', girls: 'בנות', surprise: 'הפתעה' }
-// Pool modes: boys = M+U, girls = F+U, surprise = everything. Legacy stored
-// values map so existing rooms keep their meaning.
-export function poolMode(g) {
-  if (g === 'girls' || g === 'surprise') return g
-  return 'boys'
+export const GENDER_LABELS = { M: 'בן', F: 'בת', U: 'יוניסקס' }
+// Gender filter: a multi-select over the three name genders (M/U/F), at least
+// one on. Stored on the room as filters.genders. Rooms created before this
+// stored a single mode in filters.gender; genderSet() maps those so existing
+// rooms keep their meaning: 'all'/'boys' -> M+U, 'girls' -> F+U, 'surprise' -> all.
+export const GENDER_ORDER = ['M', 'U', 'F']
+export function genderSet(filters) {
+  const g = filters?.genders
+  if (Array.isArray(g) && g.length) return g.filter((x) => GENDER_ORDER.includes(x))
+  const legacy = filters?.gender
+  if (legacy === 'girls') return ['F', 'U']
+  if (legacy === 'surprise') return ['M', 'U', 'F']
+  return ['M', 'U']
 }
-export const MODE_PROGRESS = { boys: 'שמות לבן וניטרליים', girls: 'שמות לבת וניטרליים', surprise: 'הפתעה - בן, בת וניטרליים' }
+export function genderProgressLabel(filters) {
+  const set = genderSet(filters)
+  if (set.length === 3) return 'הפתעה - בן, בת ויוניסקס'
+  const names = GENDER_ORDER.filter((x) => set.includes(x)).map((x) => ({ M: 'בן', U: 'יוניסקס', F: 'בת' }[x]))
+  return `שמות ל${names.join(' ו')}`
+}
 export const STYLES = ['מקראי', 'מודרני', 'בינלאומי', 'טבע', 'נוסטלגי']
 export const SYL_OPTIONS = [{ key: 1, label: 'הברה אחת' }, { key: 2, label: '2 הברות' }, { key: 3, label: '3 ויותר' }]
 export const ORDER_LABELS = { popularity: 'לפי פופולריות', random: 'אקראי', alpha: 'מא״ב עד ת״א' }
@@ -49,12 +60,7 @@ export async function loadNames() {
 // parent who typed one clearly wants to see it.
 export function matchesFilters(n, filters) {
   const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
-  const gender = filters?.gender || 'all'
-  // Legacy 'all' predates girl names in the pool and showed boys+neutral;
-  // keep that meaning so existing rooms see no change. 'surprise' = everything.
-  if (gender === 'all' || gender === 'boys') { if (n.gender === 'F') return false }
-  else if (gender === 'girls') { if (n.gender === 'M') return false }
-  else if (gender !== 'surprise' && n.gender !== gender) return false
+  if (!genderSet(filters).includes(n.gender)) return false
   if (n.custom === true) return true
   if (!tiers.includes(n.popularityTier)) return false
   const styles = filters?.styles || []

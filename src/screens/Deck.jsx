@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS, MODE_LABELS, MODE_PROGRESS, poolMode, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
+import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS, GENDER_ORDER, genderSet, genderProgressLabel, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -30,7 +30,7 @@ function CardFace({ entry }) {
 
 export default function Deck({ store, names, room, session }) {
   const [swipes, setSwipes] = useState(null)
-  const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], gender: 'all' })
+  const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], genders: ['M', 'U'] })
   const [showFilters, setShowFilters] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
@@ -137,8 +137,12 @@ export default function Deck({ store, names, room, session }) {
     store.setFilters(next).catch(console.error)
   }
 
-  function setGender(g) {
-    const next = { ...filters, gender: g }
+  function toggleGender(g) {
+    const cur = genderSet(filters)
+    const genders = cur.includes(g) ? cur.filter((x) => x !== g) : GENDER_ORDER.filter((x) => cur.includes(x) || x === g)
+    if (genders.length === 0) return // at least one stays on
+    const { gender: _legacy, ...rest } = filters
+    const next = { ...rest, genders }
     setFilters(next)
     store.setFilters(next).catch(console.error)
   }
@@ -198,7 +202,7 @@ export default function Deck({ store, names, room, session }) {
       <div className="progress">
         <div className="track"><div className="fill" style={{ width: total ? `${(done / total) * 100}%` : 0 }} /></div>
         <div className="label">
-          <span>{MODE_PROGRESS[poolMode(filters.gender)]}</span>
+          <span>{genderProgressLabel(filters)}</span>
           <span>{done} מתוך {total}</span>
         </div>
       </div>
@@ -350,10 +354,10 @@ export default function Deck({ store, names, room, session }) {
               </div>
             </div>
             <div className="fgroup">
-              <div className="fl">סוג</div>
+              <div className="fl">מגדר</div>
               <div className="fchips">
-                {Object.entries(MODE_LABELS).map(([key, label]) => (
-                  <button key={key} className={`fchip ${poolMode(filters.gender) === key ? 'on2' : ''}`} onClick={() => setGender(key)}>{label}</button>
+                {GENDER_ORDER.map((g) => (
+                  <button key={g} className={`fchip ${genderSet(filters).includes(g) ? 'on' : ''}`} onClick={() => toggleGender(g)}>{GENDER_LABELS[g]}</button>
                 ))}
               </div>
             </div>

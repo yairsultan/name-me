@@ -143,11 +143,11 @@ export class FirebaseStore {
         createdAt: serverTimestamp(),
         parentUids: [this.uid],
         parents: { [this.uid]: { name: myName } },
-        filters: { tiers: [1, 2, 3, 4], gender: 'all' },
+        filters: { tiers: [1, 2, 3, 4], genders: ['M', 'U'] },
       })
       this.session = { mode: 'firebase', roomCode: code, myName }
       saveSession(this.session)
-      this.room = { code, parentUids: [this.uid], parents: { [this.uid]: { name: myName } }, filters: { tiers: [1, 2, 3, 4], gender: 'all' } }
+      this.room = { code, parentUids: [this.uid], parents: { [this.uid]: { name: myName } }, filters: { tiers: [1, 2, 3, 4], genders: ['M', 'U'] } }
       return code
     }
     throw new Error('לא הצלחנו ליצור חדר, נסו שוב')
@@ -233,7 +233,7 @@ export class FirebaseStore {
       const uids = (this.room.parentUids || []).filter((u) => parents[u])
       const parentNames = (uids.length ? uids.map((u) => parents[u]) : Object.values(parents)).map((p) => p.name)
       const customNames = Object.values(this.room.customNames || {})
-      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], gender: 'all' }, parentNames, customNames, familyName: this.room.familyName || '' })
+      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], genders: ['M', 'U'] }, parentNames, customNames, familyName: this.room.familyName || '' })
     })
   }
 
