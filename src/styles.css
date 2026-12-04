@@ -1,3 +1,4 @@
+:root { color-scheme: only light; }
 :root {
   --cream: #FAF4EC;
   --card: #FFFFFF;
@@ -272,25 +273,7 @@ input { font-family: inherit; }
 .waiting b { font-family: 'Heebo', system-ui, sans-serif; letter-spacing: 2px; }
 .center-spin { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --cream: #23262B;
-    --card: #2E333B;
-    --ink: #EDE8E0;
-    --ink-soft: #9AA1AC;
-    --terra: #D07A5C;
-    --terra-dark: #B25C40;
-    --terra-soft: #43332C;
-    --sage: #93A388;
-    --sage-soft: #333B30;
-    --sand: #3A3F47;
-  }
-  .popfact { background: rgba(0,0,0,.15); border-color: #4A5058; }
-  .input { background: var(--card); border-color: #4A5058; }
-  .panel .input { background: rgba(0,0,0,.15); }
-  .codeline { background: rgba(0,0,0,.15); border-color: #4A5058; }
-  .cta.secondary { background: var(--card); }
-}
+
 
 .googlebtn {
   display: flex; align-items: center; justify-content: center; gap: 12px;
@@ -334,9 +317,7 @@ input { font-family: inherit; }
 /* Girl accent: dusty rose, same design language (see .namecard.g-U for neutral). */
 :root { --rose: #B5657E; --rose-soft: #F2DEE4; }
 .namecard.g-F { --terra: var(--rose); --terra-soft: var(--rose-soft); --terra-dark: #8E4A60; }
-@media (prefers-color-scheme: dark) {
-  .namecard.g-F { --terra: #C97E95; --terra-soft: #3E2A31; }
-}
+
 
 .aboutsrc { margin-top: 12px; font-size: 12.5px; color: var(--ink-soft); }
 .aboutsrc a { color: var(--terra); font-weight: 600; text-decoration: underline; }
@@ -358,7 +339,7 @@ input { font-family: inherit; }
   --shadow-btn: 0 4px 14px rgba(60, 100, 150, .12);
 }
 .namecard.g-U, .namecard.g-F, .backcard.g-U, .backcard.g-F { --terra: #5BA8DE; --terra-soft: #E3F0FA; --terra-dark: #3E8CC4; }
-@media (prefers-color-scheme: dark) { .namecard.g-F { --terra: #5BA8DE; --terra-soft: #E3F0FA; } }
+
 .logo { font-family: 'Fredoka', 'Heebo', sans-serif; font-weight: 600; font-size: 26px; color: var(--terra); letter-spacing: .2px; }
 .toprow { display: flex; align-items: center; justify-content: space-between; margin: 8px 20px 0; gap: 8px; }
 .gchips { display: flex; align-items: center; gap: 6px; }
