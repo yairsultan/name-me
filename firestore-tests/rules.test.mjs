@@ -1,0 +1,182 @@
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, writeBatch } from 'firebase/firestore';
+import fs from 'fs';
+import test from 'node:test';
+const env = await initializeTestEnvironment({ projectId: 'demo-test', firestore: { rules: fs.readFileSync('../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 } });
+const G = 'gcode123456';
+const cache = new Map();
+const db = (u, tok) => { const k = u + JSON.stringify(tok || {}); if (!cache.has(k)) cache.set(k, env.authenticatedContext(u, tok).firestore()); return cache.get(k); };
+const P1 = 'p1', P2 = 'p2', GU1 = 'g1', GU2 = 'g2', OUT = 'outsider', P3 = 'pOther';
+async function seed() {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx => {
+    const d = ctx.firestore();
+    await setDoc(doc(d, 'rooms/AB-1234'), { parentUids: [P1, P2], familyCode: G });
+    await setDoc(doc(d, 'rooms/AB-1234/swipes/p1_נועם'), { uid: P1, nameId: 'נועם', decision: 'like' });
+    await setDoc(doc(d, 'rooms/AB-1234/matches/נועם'), { starredBy: [], ratings: { p1: 5 } });
+    await setDoc(doc(d, 'rooms/ZZ-0000'), { parentUids: [P3] });
+    await setDoc(doc(d, 'familyLinks/' + G), { active: true, parentUids: [P1, P2], parentNames: ['יאיר', 'עמית'], familyName: 'סולטן' });
+    await setDoc(doc(d, `familyLinks/${G}/guests/g1`), { name: 'סבתא', avatar: '👵', joinedAt: 1, pickCount: 1, starName: '', blocked: false });
+    await setDoc(doc(d, `familyLinks/${G}/guests/g2`), { name: 'דודו', avatar: '👨', joinedAt: 2, pickCount: 1, starName: '', blocked: false });
+    await setDoc(doc(d, `familyLinks/${G}/picks/g1_נועם`), { uid: GU1, nameId: 'נועם', starred: false, at: 1 });
+    await setDoc(doc(d, `familyLinks/${G}/picks/g2_אורי`), { uid: GU2, nameId: 'אורי', starred: false, at: 2 });
+    await setDoc(doc(d, 'familyLinks/otherlink0001'), { active: true, parentUids: [P3] });
+    await setDoc(doc(d, 'familyLinks/otherlink0001/guests/gx'), { name: 'x', avatar: 'x', joinedAt: 1, pickCount: 0, starName: '', blocked: false });
+  });
+}
+const t = (name, fn) => test(name, async () => { await seed(); await fn(); });
+const pick = (g, id, nm, extra = {}) => doc(g, `familyLinks/${G}/picks/${id}_${nm}`);
+const gdoc = (d, id) => doc(d, `familyLinks/${G}/guests/${id}`);
+
+// ---- privacy: guests cannot reach parents' data
+t('guest cannot get swipes', async () => assertFails(getDoc(doc(db(GU1), 'rooms/AB-1234/swipes/p1_נועם'))));
+t('guest cannot list swipes', async () => assertFails(getDocs(collection(db(GU1), 'rooms/AB-1234/swipes'))));
+t('guest cannot get or list matches', async () => { await assertFails(getDoc(doc(db(GU1), 'rooms/AB-1234/matches/נועם'))); await assertFails(getDocs(collection(db(GU1), 'rooms/AB-1234/matches'))); });
+t('guest cannot write ratings', async () => assertFails(updateDoc(doc(db(GU1), 'rooms/AB-1234/matches/נועם'), { ratings: { p1: 5, g1: 5 } })));
+t('guest cannot write swipes into a room', async () => assertFails(setDoc(doc(db(GU1), 'rooms/AB-1234/swipes/g1_נועם'), { uid: GU1, nameId: 'נועם', decision: 'like' })));
+t('guest cannot add self to parentUids', async () => assertFails(updateDoc(doc(db(GU1), 'rooms/AB-1234'), { parentUids: [P1, GU1] })));
+t('guest cannot change room doc', async () => assertFails(updateDoc(doc(db(GU1), 'rooms/AB-1234'), { familyName: 'x' })));
+t('link doc has no room code', async () => { const s = await assertSucceeds(getDoc(doc(db(GU1), 'familyLinks/' + G))); const d = s.data(); if ('roomCode' in d || 'roomId' in d || JSON.stringify(d).includes('AB-1234')) throw new Error('leak'); });
+t('nobody can list familyLinks', async () => assertFails(getDocs(collection(db(P1), 'familyLinks'))));
+t('guest cannot read another link tree', async () => { await assertFails(getDocs(collection(db(GU1), 'familyLinks/otherlink0001/guests'))); await assertFails(getDocs(collection(db(GU1), 'familyLinks/otherlink0001/picks'))); });
+t('parent of another room cannot read this tree', async () => { await assertFails(getDocs(collection(db(P3), `familyLinks/${G}/picks`))); await assertFails(getDocs(collection(db(P3), `familyLinks/${G}/guests`))); });
+t('outsider (no guest doc) cannot read picks/guests', async () => { await assertFails(getDocs(collection(db(OUT), `familyLinks/${G}/picks`))); await assertFails(getDocs(collection(db(OUT), `familyLinks/${G}/guests`))); });
+t('unauthenticated cannot read link', async () => assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'familyLinks/' + G))));
+t('non-parent signed-in cannot write swipes in room (rule tightening)', async () => assertFails(setDoc(doc(db(OUT), 'rooms/AB-1234/swipes/outsider_x'), { uid: OUT, nameId: 'x', decision: 'like' })));
+// ---- regression: existing parent flow
+t('parent can create swipe, read swipes/matches, rate', async () => {
+  await assertSucceeds(setDoc(doc(db(P1), 'rooms/AB-1234/swipes/p1_אורי'), { uid: P1, nameId: 'אורי', decision: 'like' }));
+  await assertSucceeds(getDocs(collection(db(P2), 'rooms/AB-1234/swipes')));
+  await assertSucceeds(getDoc(doc(db(P2), 'rooms/AB-1234/matches/נועם')));
+  await assertSucceeds(updateDoc(doc(db(P2), 'rooms/AB-1234/matches/נועם'), { ratings: { p1: 5, p2: 4 } }));
+  await assertFails(updateDoc(doc(db(P2), 'rooms/AB-1234/matches/נועם'), { ratings: { p1: 1, p2: 4 } }));
+  await assertFails(updateDoc(doc(db(P2), 'rooms/AB-1234/matches/נועם'), { ratings: { p1: 5, p2: 9 } }));
+});
+t('swipe as another uid still fails', async () => assertFails(setDoc(doc(db(P1), 'rooms/AB-1234/swipes/p2_x'), { uid: P2, nameId: 'x', decision: 'like' })));
+t('room create/join/list rules unchanged', async () => {
+  await assertSucceeds(setDoc(doc(db('newp'), 'rooms/NE-1111'), { parentUids: ['newp'] }));
+  await assertFails(setDoc(doc(db('newp'), 'rooms/NE-2222'), { parentUids: ['someoneelse'] }));
+  await assertSucceeds(updateDoc(doc(db('joiner'), 'rooms/NE-1111'), { parentUids: ['newp', 'joiner'] }));
+  await assertFails(updateDoc(doc(db('third'), 'rooms/NE-1111'), { parentUids: ['newp', 'joiner', 'third'] }));
+  await assertFails(getDocs(collection(db(P1), 'rooms')));
+  await assertSucceeds(getDoc(doc(db('anyone'), 'rooms/AB-1234')));
+});
+// ---- link management
+t('parent creates link; others cannot take it over', async () => {
+  await assertSucceeds(setDoc(doc(db('newp'), 'familyLinks/abcdefghij12'), { active: true, parentUids: ['newp'], parentNames: ['a'], familyName: 'x' }));
+  await assertFails(setDoc(doc(db('newp'), 'familyLinks/short'), { active: true, parentUids: ['newp'] }));
+  await assertFails(setDoc(doc(db('newp'), 'familyLinks/abcdefghij34'), { active: true, parentUids: ['someoneelse'] }));
+  await assertFails(setDoc(doc(db('newp'), 'familyLinks/abcdefghij56'), { active: true, parentUids: ['newp'], roomCode: 'AB-1234' }));
+  await assertFails(updateDoc(doc(db(GU1), 'familyLinks/' + G), { parentUids: [P1, P2, GU1] }));
+  await assertFails(updateDoc(doc(db(GU1), 'familyLinks/' + G), { active: false }));
+  await assertFails(updateDoc(doc(db(P3), 'familyLinks/' + G), { active: false }));
+});
+t('parent can revoke, and revoke blocks guests', async () => {
+  await assertSucceeds(updateDoc(doc(db(P1), 'familyLinks/' + G), { active: false }));
+  await assertFails(setDoc(gdoc(db('newg'), 'newg'), { name: 'n', avatar: 'a', joinedAt: 5, pickCount: 0, starName: '', blocked: false }));
+  const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g1', 'ים'), { uid: GU1, nameId: 'ים', starred: false, at: 5 }); b.update(gdoc(db(GU1), 'g1'), { pickCount: 2 }); await assertFails(b.commit());
+  await assertSucceeds(getDocs(collection(db(P1), `familyLinks/${G}/picks`)));
+});
+t('parent cannot be shrunk; parent can add partner', async () => {
+  await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { parentUids: [P1] }));
+  await assertSucceeds(setDoc(doc(db('np'), 'familyLinks/abcdefghij12'), { active: true, parentUids: ['np'] }));
+  await assertSucceeds(updateDoc(doc(db('np'), 'familyLinks/abcdefghij12'), { parentUids: ['np', 'np2'] }));
+  await assertFails(updateDoc(doc(db('np'), 'familyLinks/abcdefghij12'), { parentUids: ['np', 'np2', 'np3'] }));
+});
+// ---- guest join
+t('guest joins with valid doc only', async () => {
+  const ok = { name: 'סבתא רחל', avatar: '👵', joinedAt: 5, pickCount: 0, starName: '', blocked: false };
+  await assertSucceeds(setDoc(gdoc(db('new1'), 'new1'), ok));
+  await assertFails(setDoc(gdoc(db('new2'), 'someone'), ok)); // other uid
+  await assertFails(setDoc(gdoc(db('new3'), 'new3'), { ...ok, name: 'x'.repeat(31) }));
+  await assertFails(setDoc(gdoc(db('new4'), 'new4'), { ...ok, name: '' }));
+  await assertFails(setDoc(gdoc(db('new5'), 'new5'), { ...ok, pickCount: 5 }));
+  await assertFails(setDoc(gdoc(db(P1), P1), ok));
+  await assertFails(setDoc(gdoc(db('new6'), 'new6'), { ...ok, admin: true }));
+});
+t('guest can read guests and picks, parents too', async () => {
+  await assertSucceeds(getDocs(collection(db(GU1), `familyLinks/${G}/guests`)));
+  await assertSucceeds(getDocs(collection(db(GU1), `familyLinks/${G}/picks`)));
+  await assertSucceeds(getDocs(collection(db(P2), `familyLinks/${G}/picks`)));
+});
+// ---- picks
+t('guest creates own pick with paired counter', async () => {
+  const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g1', 'אורי'), { uid: GU1, nameId: 'אורי', starred: false, at: 5 }); b.update(gdoc(db(GU1), 'g1'), { pickCount: 2 }); await assertSucceeds(b.commit());
+});
+t('pick without counter bump fails; as other uid fails; wrong id fails', async () => {
+  await assertFails(setDoc(pick(db(GU1), 'g1', 'ים'), { uid: GU1, nameId: 'ים', starred: false, at: 5 }));
+  const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g2', 'ים'), { uid: GU2, nameId: 'ים', starred: false, at: 5 }); b.update(gdoc(db(GU1), 'g1'), { pickCount: 2 }); await assertFails(b.commit());
+  const c = writeBatch(db(GU1)); c.set(doc(db(GU1), `familyLinks/${G}/picks/g1_other`), { uid: GU1, nameId: 'ים', starred: false, at: 5 }); c.update(gdoc(db(GU1), 'g1'), { pickCount: 2 }); await assertFails(c.commit());
+  const d = writeBatch(db(GU1)); d.set(pick(db(GU1), 'g1', 'ים'), { uid: GU1, nameId: 'ים', starred: false, at: 5, extra: 1 }); d.update(gdoc(db(GU1), 'g1'), { pickCount: 2 }); await assertFails(d.commit());
+});
+t('outsider without guest doc cannot pick', async () => {
+  const b = writeBatch(db(OUT)); b.set(doc(db(OUT), `familyLinks/${G}/picks/outsider_ים`), { uid: OUT, nameId: 'ים', starred: false, at: 5 }); await assertFails(b.commit());
+});
+t('cap: 10 picks, 11th fails; star allows one extra', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(gdoc(ctx.firestore(), 'g1'), { name: 'סבתא', avatar: '👵', joinedAt: 1, pickCount: 10, starName: '', blocked: false }); });
+  const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g1', 'עוד'), { uid: GU1, nameId: 'עוד', starred: false, at: 5 }); b.update(gdoc(db(GU1), 'g1'), { pickCount: 11 }); await assertFails(b.commit());
+  const c = writeBatch(db(GU1)); c.set(pick(db(GU1), 'g1', 'כוכב'), { uid: GU1, nameId: 'כוכב', starred: true, at: 5 }); c.update(gdoc(db(GU1), 'g1'), { pickCount: 11, starName: 'כוכב' }); await assertSucceeds(c.commit());
+  const d = writeBatch(db(GU1)); d.set(pick(db(GU1), 'g1', 'עוד2'), { uid: GU1, nameId: 'עוד2', starred: false, at: 6 }); d.update(gdoc(db(GU1), 'g1'), { pickCount: 12, starName: 'כוכב' }); await assertFails(d.commit());
+});
+t('guest cannot lower own counter without deleting a pick', async () => {
+  await assertFails(updateDoc(gdoc(db(GU1), 'g1'), { pickCount: 0 }));
+  await assertFails(updateDoc(gdoc(db(GU1), 'g1'), { pickCount: 0, lastDeleted: 'נועם' }));
+});
+t('guest deletes own pick with paired counter (undo)', async () => {
+  const b = writeBatch(db(GU1)); b.delete(pick(db(GU1), 'g1', 'נועם')); b.update(gdoc(db(GU1), 'g1'), { pickCount: 0, lastDeleted: 'נועם' }); await assertSucceeds(b.commit());
+});
+t('guest cannot delete another guest pick, nor unpaired own', async () => {
+  await assertFails(deleteDoc(pick(db(GU1), 'g2', 'אורי')));
+  await assertFails(deleteDoc(pick(db(GU1), 'g1', 'נועם')));
+  const b = writeBatch(db(GU1)); b.delete(pick(db(GU1), 'g2', 'אורי')); b.update(gdoc(db(GU1), 'g1'), { pickCount: 0, lastDeleted: 'אורי' }); await assertFails(b.commit());
+});
+t('star: set, move, cannot star unpicked or two names', async () => {
+  const b = writeBatch(db(GU1)); b.update(pick(db(GU1), 'g1', 'נועם'), { starred: true }); b.update(gdoc(db(GU1), 'g1'), { starName: 'נועם' }); await assertSucceeds(b.commit());
+  await assertFails(updateDoc(gdoc(db(GU2), 'g2'), { starName: 'לאבחירה' }));
+  await assertFails(updateDoc(pick(db(GU2), 'g2', 'אורי'), { starred: true }));
+  await assertFails(updateDoc(pick(db(GU1), 'g1', 'נועם'), { uid: GU2 }));
+});
+t('blocked guest cannot write; parent blocks and unblocks; guest cannot unblock self', async () => {
+  await assertSucceeds(updateDoc(gdoc(db(P1), 'g1'), { blocked: true }));
+  const b = writeBatch(db(GU1)); b.set(pick(db(GU1), 'g1', 'ים'), { uid: GU1, nameId: 'ים', starred: false, at: 5 }); b.update(gdoc(db(GU1), 'g1'), { pickCount: 2 }); await assertFails(b.commit());
+  await assertFails(updateDoc(gdoc(db(GU1), 'g1'), { blocked: false }));
+  await assertFails(updateDoc(gdoc(db(GU1), 'g1'), { name: 'new' }));
+  await assertSucceeds(updateDoc(gdoc(db(P1), 'g1'), { blocked: false }));
+});
+t('guest cannot block others, change counter of others, or self-delete via parent powers', async () => {
+  await assertFails(updateDoc(gdoc(db(GU1), 'g2'), { blocked: true }));
+  await assertFails(updateDoc(gdoc(db(GU1), 'g2'), { name: 'hack' }));
+  await assertFails(deleteDoc(gdoc(db(GU1), 'g2')));
+  await assertFails(deleteDoc(gdoc(db(GU1), 'g1')));
+});
+// ---- parent moderation
+t('parent deletes any pick, resets counter; delete all of one guest', async () => {
+  await assertSucceeds(deleteDoc(pick(db(P1), 'g2', 'אורי')));
+  await assertSucceeds(updateDoc(gdoc(db(P2), 'g2'), { pickCount: 0 }));
+  await assertSucceeds(deleteDoc(pick(db(P2), 'g1', 'נועם')));
+  await assertSucceeds(deleteDoc(gdoc(db(P2), 'g1')));
+});
+t('other-room parent cannot delete or block', async () => {
+  await assertFails(deleteDoc(pick(db(P3), 'g2', 'אורי')));
+  await assertFails(updateDoc(gdoc(db(P3), 'g1'), { blocked: true }));
+  await assertFails(deleteDoc(gdoc(db(P3), 'g1')));
+});
+t('parent cannot create picks (parents use the room deck)', async () => {
+  const b = writeBatch(db(P1)); b.set(pick(db(P1), 'p1', 'ים'), { uid: P1, nameId: 'ים', starred: false, at: 5 }); await assertFails(b.commit());
+});
+// ---- users / tour flag
+t('tour flag: own doc only', async () => {
+  await assertSucceeds(setDoc(doc(db(P1), 'users/p1'), { familyTourSeen: true }));
+  await assertSucceeds(getDoc(doc(db(P1), 'users/p1')));
+  await assertFails(getDoc(doc(db(P2), 'users/p1')));
+  await assertFails(setDoc(doc(db(P2), 'users/p1'), { familyTourSeen: true }));
+  await assertFails(setDoc(doc(db(P1), 'users/p1'), { admin: true }));
+});
+t('admin can list rooms and links, others cannot', async () => {
+  const a = db('adm', { email: 'yair.sultanv@gmail.com', email_verified: true });
+  await assertSucceeds(getDocs(collection(a, 'rooms')));
+  await assertSucceeds(getDocs(collection(a, 'familyLinks')));
+  await assertSucceeds(getDocs(collection(a, 'rooms/AB-1234/swipes')));
+  await assertFails(getDocs(collection(db('fake', { email: 'yair.sultanv@gmail.com', email_verified: false }), 'rooms')));
+});
+test.after(() => env.cleanup());
