@@ -4675,5 +4675,2462 @@
   "styles": [
    "מקראי"
   ]
+ },
+ "לאור": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פז": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נהר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מיאור": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "היאלי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טנא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אילור": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סאלי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יהלום": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לינס": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליו": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רונאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אשל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נופר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לילך": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "חני": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לימאי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נצח": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נחל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ירון": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רם": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "כנרת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מיראל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ענבל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "צוריאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יענטא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גאלדא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "איילין": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מלכות": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אילעאי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אסתי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עיטם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שילו": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אמליה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שובה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קיילי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אמן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לירז": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דוראל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עמיאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עשהאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלמז": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פערי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אבי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נחשון": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "איידי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ארגמן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טבע": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אורון": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תרצה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלישי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שריה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ברוק": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אשחר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רגב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פעסיל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אילנה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אנאבל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לורין": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רייזי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מיכה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תור": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עינב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שלם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בלן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "הלליה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "הענטשא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נס": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נמרוד": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שלהבת": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שיינדי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רוזה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אליקים": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אריאנה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "חזקיהו": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רנן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דובער": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מילנה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גולדי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לוסי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בתציון": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "זוהרה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תלמה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אדריאן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דבש": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מון": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אורטל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בריינדל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אודאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אליאם": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יניב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דוריאן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רעכיל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תומי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלאורי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אולי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דורין": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אליזבט": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טופז": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שרית": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אבשלום": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רחמים": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "איידן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "צליל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לינור": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שנהב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יפית": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שראל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גיטה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עז": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נוב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שמעיה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נהרה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "כנה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דפני": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קאיה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אודם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תלם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רינת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טאיה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מליא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דיאן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גדליהו": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "חסיה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מבשרת": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רויזא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ריקי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ברית": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ישעי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מייקי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רנאל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מאילי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עימנואל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מוסיא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מאודי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סלין": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שבתי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קלמן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אומה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מנדי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לוקאס": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מנואל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אמיל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אליאס": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קלואי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אהוביה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עמיעד": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עדאל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ביתיה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מל": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לירום": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "העניא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גידי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רועה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מיטב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תם": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אפריל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליפא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נואל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליהוא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניקו": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליאת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שירלי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קמילה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יטל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סטערנא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רייזא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניסל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מאשה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בילי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שרון": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דיה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לוריאן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלטא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תאו": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עודד": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עילם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "חנן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "הינדל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שאשא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טילא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תמרי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נחלה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פריידי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נצר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שיין": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מאטל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ענת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קסם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אופאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מידן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פרל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פליאה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "זושא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מיילו": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניאו": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לבונה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שלוה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ברקת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מלכי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ציפא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שירז": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מרטין": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תקוה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עטיא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אורפז": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לוטן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מייק": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טמסגן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יקירה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גלבוע": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ורד": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שלומית": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מליסה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תמימה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ידיד": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אריקה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ענוה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מיקאלה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תאיה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מירה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ארינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מינדי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דומיניק": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קינן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פרלה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גב": {
+  "syl": 1,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אליהב": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יעלתחן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מורן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "הגר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יוסי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עלאי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בני": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רביב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אוסנת": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קרולינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לנה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בנאל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שנאל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מריאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אבידן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ילין": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אליחי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רפאלה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלישמע": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לינה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יועד": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלדד": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שלומי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דליה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נתיב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליים": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רעכל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נורית": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לבנה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עמי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שירן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ירוחם": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליפז": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לירם": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אבירם": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אנבל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יונית": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רונן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קיריל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "איזבל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עלי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גלית": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליז": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניק": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גדי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "היא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פייגל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שטרנא": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "גאל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "צוריה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אמבר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עזריה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ורוניקה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "פולינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליעוז": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ולריה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יוליה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ארתור": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ויקטור": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רונית": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אוראן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אדרת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תדהר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עתליה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תובל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "איזבלה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ירמיהו": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עטקא": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אדלינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליליאן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טימור": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יונס": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שגיב": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יניר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אנסטסיה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אושרת": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דניס": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רויטל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "שאנל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "איריס": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רומן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יליזבטה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קרין": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "עינת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליזה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סטיבן": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "דמיטרי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בתחן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יפעת": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יאנה": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סטפני": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קרינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אושרית": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניראל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סיגל": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מרגריטה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אנדריי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יקטרינה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מטביי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טגסט": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סוניה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "מורין": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ליהן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אשד": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נטעלי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אלכסיי": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סמדר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "קטרין": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טמיר": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "אילנית": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בןציון": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "טים": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "נתניאל": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "תמי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "ניקולס": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יגור": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "יאלי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "בוריס": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "לידן": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "סנדרה": {
+  "syl": 3,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
+ },
+ "רמי": {
+  "syl": 2,
+  "styles": [
+   "מודרני"
+  ],
+  "estimated": true
  }
 }

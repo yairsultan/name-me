@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS, GENDER_ORDER, genderSet, genderProgressLabel, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
+import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS, GENDER_ORDER, genderSet, genderProgressLabel, ORDER_LABELS, STYLES, SYL_OPTIONS, filterPool, orderPool, withAliasSwipes, totalInFilter, normalizeName, makeCustomEntry } from '../names.js'
 
 const SWIPE_THRESHOLD = 90
 
@@ -61,7 +61,8 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     const order = filters.order || 'adaptive'
     // Per-parent seed: each parent gets their own adaptive order in a shared room.
     const seed = order === 'adaptive' ? `${store.roomCode || 'local'}|${store.uid || ''}` : store.roomCode || 'local'
-    const ordered = orderPool(filterPool(names, swipes, filters, restartAt), order, seed, swipes)
+    const eff = withAliasSwipes(names, swipes)
+    const ordered = orderPool(filterPool(names, eff, filters, restartAt), order, seed, eff)
     let result = ordered
     if (order === 'adaptive') {
       // Keep the two cards already on screen (front + pre-rendered back) in place
@@ -80,7 +81,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     return result
   }, [names, swipes, filters, store, undoId, restartAt])
 
-  const letters = useMemo(() => [...new Set(names.filter((n) => !n.custom).map((n) => n.letter))].sort((a, b) => a.localeCompare(b, 'he')), [names])
+  const letters = useMemo(() => [...new Set(names.filter((n) => !n.custom && !n.hidden).map((n) => n.letter))].sort((a, b) => a.localeCompare(b, 'he')), [names])
 
   const total = useMemo(() => totalInFilter(names, filters), [names, filters])
   const done = total - pool.length
