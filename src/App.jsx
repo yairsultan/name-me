@@ -54,6 +54,8 @@ export default function App() {
     if (!store || !session) return
     const offMatches = store.onMatches((list) => {
       setMatches(list)
+      // A match removed by an undo can form (and celebrate) again later.
+      for (const id of [...seenMatchIds.current]) if (!list.some((m) => m.nameId === id)) seenMatchIds.current.delete(id)
       if (!matchesReady.current) {
         list.forEach((m) => seenMatchIds.current.add(m.nameId))
         matchesReady.current = true
@@ -168,6 +170,7 @@ export default function App() {
           session={session}
           onCount={setDeckCount}
           addSignal={addSignal}
+          matches={matches}
         />
       ) : tab === 'liked' ? (
         <Liked store={store} names={allNames} room={room} />

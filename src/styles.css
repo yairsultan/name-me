@@ -447,3 +447,8 @@ input { font-family: inherit; }
 .chipbtn { flex: 1; background: var(--sand); color: var(--blue-dark, #3E8CC4); border-radius: 99px; padding: 12px; font-size: 14px; font-weight: 600; }
 .chipbtn.danger { background: #FDE8EE; color: #B5546F; }
 .chipbtn.danger.on { background: #B5546F; color: #fff; }
+
+/* ---------- undo ---------- */
+.abtn.undo { width: 46px; height: 46px; color: #8FA3BE; }
+.abtn.undo:disabled { opacity: .4; box-shadow: none; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 190px; background: #2E3A4F; color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 14px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: fadeIn .2s; }
