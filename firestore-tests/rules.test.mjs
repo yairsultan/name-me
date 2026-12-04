@@ -179,4 +179,29 @@ t('admin can list rooms and links, others cannot', async () => {
   await assertSucceeds(getDocs(collection(a, 'rooms/AB-1234/swipes')));
   await assertFails(getDocs(collection(db('fake', { email: 'yair.sultanv@gmail.com', email_verified: false }), 'rooms')));
 });
+// ---- undo (swipe + match delete)
+t('undo: parent deletes own swipe; not the partner\'s; guests/outsiders cannot', async () => {
+  await assertSucceeds(deleteDoc(doc(db(P1), 'rooms/AB-1234/swipes/p1_נועם')));
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'rooms/AB-1234/swipes/p2_נועם'), { uid: P2, nameId: 'נועם', decision: 'like' }); });
+  await assertFails(deleteDoc(doc(db(P1), 'rooms/AB-1234/swipes/p2_נועם')));
+  await assertFails(deleteDoc(doc(db(GU1), 'rooms/AB-1234/swipes/p2_נועם')));
+  await assertFails(deleteDoc(doc(db(OUT), 'rooms/AB-1234/swipes/p2_נועם')));
+  await assertFails(deleteDoc(doc(db(P3), 'rooms/AB-1234/swipes/p2_נועם')));
+});
+t('undo: match deleted only together with own swipe', async () => {
+  await assertFails(deleteDoc(doc(db(P1), 'rooms/AB-1234/matches/נועם')));
+  const b = writeBatch(db(P1)); b.delete(doc(db(P1), 'rooms/AB-1234/swipes/p1_נועם')); b.delete(doc(db(P1), 'rooms/AB-1234/matches/נועם')); await assertSucceeds(b.commit());
+});
+t('undo: match delete by guest, outsider, other-room parent, or alongside partner swipe fails', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'rooms/AB-1234/swipes/p2_נועם'), { uid: P2, nameId: 'נועם', decision: 'like' }); });
+  for (const u of [GU1, OUT, P3]) { const b = writeBatch(db(u)); b.delete(doc(db(u), 'rooms/AB-1234/matches/נועם')); await assertFails(b.commit()); }
+  // P1 has a swipe doc, but deleting a match while keeping own swipe fails
+  await assertFails(deleteDoc(doc(db(P1), 'rooms/AB-1234/matches/נועם')));
+  // P2 deletes match with own swipe deleted: allowed (it is P2's own undo)
+  const b = writeBatch(db(P2)); b.delete(doc(db(P2), 'rooms/AB-1234/swipes/p2_נועם')); b.delete(doc(db(P2), 'rooms/AB-1234/matches/נועם')); await assertSucceeds(b.commit());
+});
+t('undo: delete of a match that has no own swipe fails', async () => {
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'rooms/AB-1234/matches/ים'), { nameId: 'ים' }); });
+  const b = writeBatch(db(P1)); b.delete(doc(db(P1), 'rooms/AB-1234/matches/ים')); await assertFails(b.commit());
+});
 test.after(() => env.cleanup());
