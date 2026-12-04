@@ -70,9 +70,14 @@ class LocalStore {
 
   async getSwipes() { return { ...this.swipes } }
 
-  async swipe(nameId, decision, starred = false) {
+  async swipe(nameId, decision, starred = false, prevDecision = null) {
     this.swipes[nameId] = { decision, at: Date.now(), starred: starred && decision === 'like' }
     localStorage.setItem('yesh-shem:local-swipes', JSON.stringify(this.swipes))
+    if (prevDecision === 'like' && decision === 'pass') {
+      this.matches = this.matches.filter((m) => m.nameId !== nameId)
+      localStorage.setItem('yesh-shem:local-matches', JSON.stringify(this.matches))
+      this._matchListeners.forEach((f) => f([...this.matches]))
+    }
     return { matched: false } // no partner in demo mode
   }
 

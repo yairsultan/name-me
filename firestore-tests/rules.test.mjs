@@ -204,4 +204,22 @@ t('undo: delete of a match that has no own swipe fails', async () => {
   await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'rooms/AB-1234/matches/ים'), { nameId: 'ים' }); });
   const b = writeBatch(db(P1)); b.delete(doc(db(P1), 'rooms/AB-1234/matches/ים')); await assertFails(b.commit());
 });
+// ---- start over (overwrite own swipe; flip like->pass removes match)
+t('restart: parent overwrites own swipe; not partner\'s; guest/outsider cannot', async () => {
+  const sw = (u, id, dec) => setDoc(doc(db(u), 'rooms/AB-1234/swipes/' + id + '_נועם'), { uid: u, nameId: 'נועם', decision: dec });
+  await assertSucceeds(sw(P1, 'p1', 'pass'));
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'rooms/AB-1234/swipes/p2_נועם'), { uid: P2, nameId: 'נועם', decision: 'like' }); });
+  await assertFails(setDoc(doc(db(P1), 'rooms/AB-1234/swipes/p2_נועם'), { uid: P1, nameId: 'נועם', decision: 'pass' }));
+  await assertFails(setDoc(doc(db(P1), 'rooms/AB-1234/swipes/p2_נועם'), { uid: P2, nameId: 'נועם', decision: 'pass' }));
+  for (const u of [GU1, OUT, P3]) await assertFails(sw(u, 'p2', 'pass'));
+  await assertFails(setDoc(doc(db(P1), 'rooms/AB-1234/swipes/p1_נועם'), { uid: P1, nameId: 'ים', decision: 'pass' }));
+});
+t('restart: like flipped to pass may delete the match in the same batch only', async () => {
+  await assertFails(deleteDoc(doc(db(P1), 'rooms/AB-1234/matches/נועם')));
+  const keep = writeBatch(db(P1)); keep.set(doc(db(P1), 'rooms/AB-1234/swipes/p1_נועם'), { uid: P1, nameId: 'נועם', decision: 'like' }); keep.delete(doc(db(P1), 'rooms/AB-1234/matches/נועם')); await assertFails(keep.commit());
+  const b = writeBatch(db(P1)); b.set(doc(db(P1), 'rooms/AB-1234/swipes/p1_נועם'), { uid: P1, nameId: 'נועם', decision: 'pass' }); b.delete(doc(db(P1), 'rooms/AB-1234/matches/נועם')); await assertSucceeds(b.commit());
+});
+t('restart: guest/outsider cannot use the flip to delete a match', async () => {
+  for (const u of [GU1, OUT, P3]) { const b = writeBatch(db(u)); b.set(doc(db(u), 'rooms/AB-1234/swipes/' + u + '_נועם'), { uid: u, nameId: 'נועם', decision: 'pass' }); b.delete(doc(db(u), 'rooms/AB-1234/matches/נועם')); await assertFails(b.commit()); }
+});
 test.after(() => env.cleanup());

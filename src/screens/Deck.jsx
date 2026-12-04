@@ -21,7 +21,7 @@ function CardFace({ entry, family }) {
   )
 }
 
-export default function Deck({ store, names, room, session, onCount, addSignal, matches = [] }) {
+export default function Deck({ store, names, room, session, onCount, addSignal, matches = [], restartAt = 0 }) {
   const [swipes, setSwipes] = useState(null)
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], genders: ['M', 'U'] })
   const [showFilters, setShowFilters] = useState(false)
@@ -61,7 +61,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     const order = filters.order || 'adaptive'
     // Per-parent seed: each parent gets their own adaptive order in a shared room.
     const seed = order === 'adaptive' ? `${store.roomCode || 'local'}|${store.uid || ''}` : store.roomCode || 'local'
-    const ordered = orderPool(filterPool(names, swipes, filters), order, seed, swipes)
+    const ordered = orderPool(filterPool(names, swipes, filters, restartAt), order, seed, swipes)
     let result = ordered
     if (order === 'adaptive') {
       // Keep the two cards already on screen (front + pre-rendered back) in place
@@ -78,7 +78,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     }
     if (order === 'adaptive') pinnedIds.current = result.slice(0, 2).map((n) => n.id)
     return result
-  }, [names, swipes, filters, store, undoId])
+  }, [names, swipes, filters, store, undoId, restartAt])
 
   const letters = useMemo(() => [...new Set(names.filter((n) => !n.custom).map((n) => n.letter))].sort((a, b) => a.localeCompare(b, 'he')), [names])
 
@@ -104,7 +104,10 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     setLeaving(decision === 'like' ? 'right' : 'left')
     const star = starred && decision === 'like'
     const nameId = current.id
-    setHistory((h) => [...h.filter((x) => x !== nameId), nameId].slice(-3))
+    const prevDecision = swipes[nameId]?.decision || null
+    // A re-swipe overwrites an older choice, so it is not undoable (undo would delete that choice).
+    if (swipes[nameId]) setHistory((h) => h.filter((x) => x !== nameId))
+    else setHistory((h) => [...h.filter((x) => x !== nameId), nameId].slice(-3))
     setTimeout(async () => {
       setSwipes((s) => ({ ...s, [nameId]: { decision, at: Date.now(), starred: star } }))
       setLeaving(null)
@@ -116,7 +119,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
       // covered behind it.
       clearTimeout(unfreezeTimer.current)
       unfreezeTimer.current = setTimeout(() => setFrozenBack(null), 300)
-      try { await store.swipe(nameId, decision, star) } catch (e) { console.error('swipe failed', e) }
+      try { await store.swipe(nameId, decision, star, prevDecision) } catch (e) { console.error('swipe failed', e) }
     }, 240)
   }
 
