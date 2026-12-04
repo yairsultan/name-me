@@ -26,6 +26,7 @@ export default function App() {
   const [matches, setMatches] = useState([])
   const [celebration, setCelebration] = useState(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [deckCount, setDeckCount] = useState('')
   const [codeCopied, setCodeCopied] = useState(false)
   const seenMatchIds = useRef(new Set())
   const matchesReady = useRef(false)
@@ -117,14 +118,15 @@ export default function App() {
     <div className="app">
       <header className="appbar">
         <div className="logo" dir="ltr">NameMe</div>
-        {room?.parentNames?.length > 0 && (
-          <div className="couple" title="בני הזוג בחדר">{room.parentNames.join(' & ')}</div>
-        )}
         <div className="appbtns">
+          {room?.parentNames?.length > 0 && (
+            <div className="couple" title="בני הזוג בחדר">{room.parentNames.join(' & ')}</div>
+          )}
           {isAdmin && (
             <button className="iconbtn" title="ניהול" onClick={() => setTab('admin')}>⚙</button>
           )}
           <button className="iconbtn ghost" title="יציאה מהזוג" onClick={() => setConfirmLeave(true)}><IconLeave /></button>
+          {tab === 'deck' && deckCount && <div className="count">{deckCount}</div>}
         </div>
       </header>
 
@@ -146,6 +148,7 @@ export default function App() {
           names={allNames}
           room={room}
           session={session}
+          onCount={setDeckCount}
         />
       ) : tab === 'liked' ? (
         <Liked store={store} names={allNames} room={room} />

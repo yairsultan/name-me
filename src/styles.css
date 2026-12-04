@@ -390,3 +390,16 @@ input { font-family: inherit; }
 .starmark { position: relative; color: var(--pink); display: inline-flex; }
 .starmark b { position: absolute; top: -6px; inset-inline-start: -8px; background: var(--pink); color: #fff; border-radius: 99px; font-size: 10px; min-width: 15px; height: 15px; display: flex; align-items: center; justify-content: center; }
 .match-star { color: var(--pink); font-weight: 600; margin-top: 6px; }
+
+/* header: logo on the left (English, LTR), count on the right like the mock */
+.appbar { direction: ltr; justify-content: space-between; }
+.appbar .appbtns { direction: rtl; display: flex; align-items: center; gap: 10px; }
+.appbar .appbtns .count { order: -1; }
+.toprow { justify-content: flex-start; }
+.bnav .badge { top: -9px; inset-inline-start: calc(50% + 8px); }
+.bnav .badge { top: -12px; inset-inline-start: calc(50% + 12px); }
+.abtn { width: 62px; height: 62px; }
+.abtn.like { width: 62px; height: 62px; font-size: 26px; }
+.abtn.star { width: 80px; height: 80px; }
+.namecard { box-shadow: 0 2px 10px rgba(60, 100, 150, .08); }
+.addname { align-self: flex-start; margin: 4px 0 10px; }
