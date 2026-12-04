@@ -10,7 +10,8 @@ import Deck from './screens/Deck.jsx'
 import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
-import { IconDeck, IconHeart, IconStar, IconLeave, IconWhatsApp } from './components/icons.jsx'
+import { IconDeck, IconHeart, IconStar, IconLeave, IconWhatsApp, IconGear } from './components/icons.jsx'
+import { ORDER_LABELS } from './names.js'
 import { whatsappShareUrl } from './invite.js'
 
 export default function App() {
@@ -27,8 +28,12 @@ export default function App() {
   const [celebration, setCelebration] = useState(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [deckCount, setDeckCount] = useState('')
+  const [showSettings, setShowSettings] = useState(false)
+  const [addSignal, setAddSignal] = useState(0)
+  const [fam, setFam] = useState('')
   const [codeCopied, setCodeCopied] = useState(false)
   const seenMatchIds = useRef(new Set())
+  useEffect(() => { setFam(room?.familyName || '') }, [room?.familyName])
   const matchesReady = useRef(false)
 
   useEffect(() => {
@@ -119,14 +124,8 @@ export default function App() {
       <header className="appbar">
         <div className="logo" dir="ltr">NameMe</div>
         <div className="appbtns">
-          {room?.parentNames?.length > 0 && (
-            <div className="couple" title="בני הזוג בחדר">{room.parentNames.join(' & ')}</div>
-          )}
-          {isAdmin && (
-            <button className="iconbtn" title="ניהול" onClick={() => setTab('admin')}>⚙</button>
-          )}
-          <button className="iconbtn ghost" title="יציאה מהזוג" onClick={() => setConfirmLeave(true)}><IconLeave /></button>
           {tab === 'deck' && deckCount && <div className="count">{deckCount}</div>}
+          <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear /></button>
         </div>
       </header>
 
@@ -149,6 +148,7 @@ export default function App() {
           room={room}
           session={session}
           onCount={setDeckCount}
+          addSignal={addSignal}
         />
       ) : tab === 'liked' ? (
         <Liked store={store} names={allNames} room={room} />
@@ -169,6 +169,45 @@ export default function App() {
         </button>
       </nav>
 
+      {showSettings && (
+        <>
+          <div className="sheet-back" onClick={() => setShowSettings(false)} />
+          <div className="sheet sheet-scroll settings">
+            <div className="grab" />
+            <h2>הגדרות</h2>
+            <div className="sgrp">
+              {room?.parentNames?.length > 0 && (
+                <div className="srow"><span>בני הזוג</span><span className="spill">{room.parentNames.join(' & ')}</span></div>
+              )}
+              <div className="srow">
+                <span>שם משפחה</span>
+                <input className="sinput" value={fam} placeholder="למשל: סולטן" onChange={(e) => setFam(e.target.value)}
+                  onBlur={() => { const v = fam.trim(); if (v !== (room?.familyName || '')) store.setFamilyName(v).catch(console.error) }} />
+              </div>
+              <button className="srow" onClick={() => { setShowSettings(false); setTab('deck'); setAddSignal((n) => n + 1) }}><span>הוספת שם משלכם</span><span className="sv">‹</span></button>
+            </div>
+            <div className="sgrp">
+              <div className="srow">
+                <span>סדר הצגה</span>
+                <span className="sseg">
+                  {Object.entries(ORDER_LABELS).map(([key, label]) => (
+                    <button key={key} className={(room?.filters?.order || 'adaptive') === key ? 'on' : ''}
+                      onClick={() => store.setFilters({ ...(room?.filters || {}), order: key }).catch(console.error)}>{label}</button>
+                  ))}
+                </span>
+              </div>
+              {store.mode === 'firebase' && store.roomCode && (
+                <a className="srow" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer"><span>הזמנת בן/בת זוג</span><span className="sv" dir="ltr">{store.roomCode} ‹</span></a>
+              )}
+            </div>
+            {isAdmin && (
+              <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setTab('admin') }}><span>ניהול</span><span className="sv">‹</span></button></div>
+            )}
+            <div className="sgrp"><button className="srow leave" onClick={() => { setShowSettings(false); setConfirmLeave(true) }}><span>יציאה מהחדר</span></button></div>
+            <div className="snote">ההתקדמות נשמרת. אפשר לחזור עם קוד החדר</div>
+          </div>
+        </>
+      )}
       {celebration && celebrationName && (
         <MatchOverlay
           name={celebrationName}

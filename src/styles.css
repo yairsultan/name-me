@@ -412,3 +412,19 @@ input { font-family: inherit; }
 .hearts { display: inline-flex; gap: 2px; }
 .hrt { display: inline-flex; padding: 1px; background: none; }
 .mrow .heart { color: var(--pink); }
+
+/* settings sheet */
+.appbtns .iconbtn.gear { background: var(--sand); color: var(--ink); box-shadow: none; }
+.settings .grab { width: 40px; height: 4px; border-radius: 2px; background: #C9D6E6; margin: 0 auto 12px; }
+.sgrp { background: #fff; border-radius: 18px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(60, 100, 150, .06); }
+.srow { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-bottom: 1px solid #EEF3F9; font-size: 15px; color: var(--ink); background: none; text-align: start; text-decoration: none; }
+.srow:last-child { border-bottom: 0; }
+.srow.leave { color: #C25A6E; }
+.sv { color: var(--ink-soft); font-size: 14px; }
+.spill { background: var(--terra-soft); color: var(--terra-dark); border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 500; }
+.sinput { border: 0; background: var(--sand); border-radius: 12px; padding: 8px 12px; font-size: 14px; width: 45%; text-align: end; color: var(--ink); }
+.sseg { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.sseg button { padding: 5px 10px; border-radius: 99px; background: var(--sand); font-size: 12px; color: var(--ink); }
+.sseg button.on { background: var(--terra); color: #fff; }
+.snote { font-size: 11.5px; color: var(--ink-soft); text-align: center; }
+.appbar .appbtns .count { order: 1; }

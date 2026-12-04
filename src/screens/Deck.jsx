@@ -21,7 +21,7 @@ function CardFace({ entry, family }) {
   )
 }
 
-export default function Deck({ store, names, room, session, onCount }) {
+export default function Deck({ store, names, room, session, onCount, addSignal }) {
   const [swipes, setSwipes] = useState(null)
   const [filters, setFilters] = useState({ tiers: [1, 2, 3, 4], genders: ['M', 'U'] })
   const [showFilters, setShowFilters] = useState(false)
@@ -34,6 +34,7 @@ export default function Deck({ store, names, room, session, onCount }) {
   const [leaving, setLeaving] = useState(null) // 'left' | 'right'
   const [frozenBack, setFrozenBack] = useState(null) // back card content during the swap
   const [riseId, setRiseId] = useState(null) // front card playing its rise-in animation
+  useEffect(() => { if (addSignal) setShowAdd(true) }, [addSignal])
   const pinnedIds = useRef([])
   const unfreezeTimer = useRef(null)
   const cardRef = useRef(null)
@@ -313,7 +314,6 @@ export default function Deck({ store, names, room, session, onCount }) {
           <div className="sheet sheet-scroll">
             <h2>סינון השמות</h2>
             <div className="sub">הפילטרים משותפים לשני ההורים</div>
-            <button className="addname" onClick={() => { setShowFilters(false); setShowAdd(true) }}>＋ הוספת שם משלכם</button>
             <div className="fgroup">
               <div className="fl">פופולריות (לפי נתוני הלמ"ס)</div>
               <div className="fchips">
@@ -350,16 +350,6 @@ export default function Deck({ store, names, room, session, onCount }) {
               {((filters.styles || []).length + (filters.syl || []).length + (filters.letters || []).length) > 0 && (
                 <button className="clearlink" onClick={clearExtra}>ניקוי סגנון, אורך ואות</button>
               )}
-            </div>
-            <div className="fgroup">
-              <div className="fl">סדר הצגה</div>
-              <div className="fchips">
-                {Object.entries(ORDER_LABELS).map(([key, label]) => (
-                  <button key={key} className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`} onClick={() => setOrder(key)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
             </div>
             <div className="fgroup">
               <div className="fl">מגדר</div>
