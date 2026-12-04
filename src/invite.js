@@ -7,7 +7,7 @@ export function joinUrl(code) {
 }
 
 export function inviteText(code) {
-  return `יש שם! טינדר לשמות לתינוק 🙂\nמחליקים ימינה על שמות שאוהבים, וכששנינו אוהבים את אותו שם - יש שם!\nמצטרפים אליי כאן: ${joinUrl(code)}`
+  return `NameMe, טינדר לשמות לתינוק 🙂\nמחליקים ימינה על שמות שאוהבים, וכששנינו אוהבים את אותו שם - יש התאמה!\nמצטרפים אליי כאן: ${joinUrl(code)}`
 }
 
 export function whatsappShareUrl(code) {

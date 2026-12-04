@@ -1,8 +1,8 @@
-# יש שם! (Yesh Shem)
+# NameMe (formerly יש שם!)
 
 A Tinder-style baby-name picking app for couples. Both parents swipe right/left
 on Hebrew boy and unisex names from the Israeli CBS name pool; when both like the
-same name - יש שם! - it lands on the shared matches list.
+same name - it lands on the shared matches list.
 
 - Frontend: React + Vite, static, hosted on GitHub Pages, installable PWA.
 - Backend: Firebase Spark (free tier) - Google sign-in + Firestore. No server code.

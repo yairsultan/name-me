@@ -46,10 +46,10 @@ export default function AuthScreen({ store, onDone }) {
     <div className="onboard">
       <div className="hero">
         <div className="heromark"><HeartPlain size={38} color="#FAF4EC" /></div>
-        <div className="herotitle">יש <em>שם!</em></div>
+        <div className="herotitle" dir="ltr">Name<em>Me</em></div>
         <div className="herosub">
           מחליקים ימינה על שמות שאוהבים.<br />
-          כששני ההורים אוהבים את אותו שם - <b>יש שם!</b>
+          כששני ההורים אוהבים את אותו שם - <bdi><b>NameMe</b></bdi>
         </div>
       </div>
 
