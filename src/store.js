@@ -66,6 +66,8 @@ class LocalStore {
     throw new Error('מצב הדגמה לא תומך בחיבור זוג - צריך חדר Firebase')
   }
 
+  onFamilyLink() { return () => {} }
+
   async getSwipes() { return { ...this.swipes } }
 
   async swipe(nameId, decision, starred = false) {
