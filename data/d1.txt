@@ -12,7 +12,7 @@
 שי-לי|Shirley|עברי|מתנה שלי|gift,modern
 אלון|Alon|עברי מקראי|עץ האלון|tree,nature,strength
 עדי|Adi|עברי|קישוט, תכשיט|jewel,short,modern
-אבישג|Avishag|עברי מקראי|אבי טעות? לא ודאי|biblical,vintage
+אבישג|Avishag|עברי מקראי|לא ודאי|biblical,vintage
 בן|Ben|עברי|בן|short,family
 נאיה|Naya|עברי|לא ודאי, אולי יפה|modern,short,gentle
 אלמה|Alma|עברי מקראי|נערה צעירה|biblical,modern,gentle
@@ -27,7 +27,7 @@
 בר|Bar|ארמי/עברי|בן, תבואה|short,modern,nature
 הדר|Hadar|עברי|הדר, יופי|beauty,modern
 רני|Rani|עברי|שירה, רינה|music,joy,short
-נוה|Noa-ve|עברי|מקום מרעה, נווה|nature,place,gentle
+נוה|Naveh|עברי|מקום מרעה, נווה|nature,place,gentle
 אמילי|Emily|לטיני|חרוצה, מתחרה (לא ודאי)|international,modern
 נעמה|Naama|עברי מקראי|נעימה|biblical,sweet,gentle
 אופיר|Ofir|עברי מקראי|מקום זהב, ארץ אופיר|biblical,gold,place
