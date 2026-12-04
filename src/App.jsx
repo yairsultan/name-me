@@ -106,7 +106,7 @@ export default function App() {
     return (
       <div className="app">
         <header className="appbar">
-          <div className="logo">יש שם!</div>
+          <div className="logo" dir="ltr">NameMe</div>
         </header>
         <Admin store={store} names={names} onBack={() => setTab('deck')} />
       </div>
@@ -116,7 +116,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="appbar">
-        <div className="logo">יש שם!</div>
+        <div className="logo" dir="ltr">NameMe</div>
         {room?.parentNames?.length > 0 && (
           <div className="couple" title="בני הזוג בחדר">{room.parentNames.join(' & ')}</div>
         )}

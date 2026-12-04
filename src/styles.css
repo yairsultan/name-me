@@ -340,3 +340,46 @@ input { font-family: inherit; }
 
 .aboutsrc { margin-top: 12px; font-size: 12.5px; color: var(--ink-soft); }
 .aboutsrc a { color: var(--terra); font-weight: 600; text-decoration: underline; }
+
+/* ---- Blue/pink design: blue is the brand, pink only for heart and star ---- */
+:root {
+  --cream: #F3F8FF;
+  --ink: #2E3A4D;
+  --ink-soft: #7B8BA3;
+  --terra: #5BA8DE;
+  --terra-dark: #3E8CC4;
+  --terra-soft: #E3F0FA;
+  --sage: #5BA8DE;
+  --sage-soft: #E3F0FA;
+  --sand: #E4EEF7;
+  --pink: #F4A6C0;
+  --pink-soft: #FCE4EC;
+  --shadow-card: 0 10px 30px rgba(60, 100, 150, .10);
+  --shadow-btn: 0 4px 14px rgba(60, 100, 150, .12);
+}
+.namecard.g-U, .namecard.g-F, .backcard.g-U, .backcard.g-F { --terra: #5BA8DE; --terra-soft: #E3F0FA; --terra-dark: #3E8CC4; }
+@media (prefers-color-scheme: dark) { .namecard.g-F { --terra: #5BA8DE; --terra-soft: #E3F0FA; } }
+.logo { font-family: 'Fredoka', 'Heebo', sans-serif; font-weight: 600; font-size: 26px; color: var(--terra); letter-spacing: .2px; }
+.toprow { display: flex; align-items: center; justify-content: space-between; margin: 8px 20px 0; gap: 8px; }
+.gchips { display: flex; align-items: center; gap: 6px; }
+.gchip { font-size: 13.5px; font-weight: 500; border-radius: 99px; padding: 9px 16px; background: var(--sand); color: var(--ink); }
+.gchip.on { background: var(--terra); color: #fff; }
+.filterbtn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: var(--sand); color: var(--ink); display: flex; align-items: center; justify-content: center; margin-inline-start: 2px; }
+.filterbtn b { position: absolute; top: -4px; inset-inline-start: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--terra); color: #fff; font-size: 11px; font-weight: 500; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+.count { font-family: 'Fredoka', 'Heebo', sans-serif; font-size: 14px; color: var(--ink-soft); direction: ltr; letter-spacing: .06em; }
+.namecard, .backcard { justify-content: center; }
+.namecard { align-items: center; text-align: center; }
+.bigname { font-family: 'Fredoka', 'Heebo', sans-serif; font-weight: 600; font-size: clamp(64px, 24vw, 112px); margin-top: -40px; line-height: 1.1; }
+.fullname { font-family: 'Fredoka', 'Heebo', sans-serif; font-weight: 500; font-size: 28px; color: var(--ink-soft); margin-top: 14px; }
+.tagrow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+.tagrow span { background: var(--sand); color: var(--ink-soft); font-size: 12.5px; padding: 7px 14px; border-radius: 99px; }
+.actions { gap: 28px; padding: 18px 0 10px; }
+.abtn { background: #fff; box-shadow: var(--shadow-btn); }
+.abtn.pass { color: #8FA3BE; }
+.abtn.like { background: #fff; color: var(--pink); width: 66px; height: 66px; box-shadow: var(--shadow-btn); }
+.bnav { background: #fff; border-radius: 22px; box-shadow: var(--shadow-btn); }
+.addname { background: var(--terra-soft); color: var(--terra-dark); }
+.bnav { margin: 0 20px calc(14px + env(safe-area-inset-bottom)); height: 64px; padding-top: 0; align-items: center; }
+.bnav .ni.on svg { stroke: var(--terra); }
+.namecard, .backcard.b2[class*="g-"], .backcard { border-top: 0 !important; }
+.backcard .bigname { font-size: clamp(64px, 24vw, 112px); }

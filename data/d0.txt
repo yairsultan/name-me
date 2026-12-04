@@ -1,0 +1,95 @@
+אריאל|Ariel|עברי מקראי|אריה של אלוהים|biblical,strength,animal,God
+דוד|David|עברי מקראי|אהוב|biblical,royal,love
+אורי|Uri|עברי מקראי|האור שלי|light,biblical,short
+לביא|Lavi|עברי מקראי|אריה|animal,strength
+נועם|Noam|עברי מקראי|נעימות, חן|sweet,biblical,gentle
+יוסף|Yosef|עברי מקראי|יוסיף|biblical,vintage,family
+רפאל|Raphael|עברי מקראי|אלוהים ריפא|biblical,God,healing,angel
+אביגיל|Avigail|עברי מקראי|אבי שמחה|biblical,joy,royal
+ארי|Ari|עברי|אריה|animal,strength,short
+משה|Moshe|עברי מקראי|נמשה מן המים|biblical,vintage,water
+תמר|Tamar|עברי מקראי|עץ התמר|tree,nature,biblical
+איילה|Ayala|עברי מקראי|איילה, חיה אצילה|animal,nature,gentle
+שרה|Sara|עברי מקראי|נסיכה, גבירה|biblical,royal,vintage
+מאיה|Maya|בינלאומי|אשליה בסנסקריט, מי בעברית (לא ודאי)|international,modern
+יהודה|Yehuda|עברי מקראי|הודיה לאל|biblical,tribe,God
+אליה|Elia|עברי|אלוהי הוא ה' (צורת אליהו)|biblical,God
+אברהם|Avraham|עברי מקראי|אב להמון|biblical,vintage,family
+דניאל|Daniel|עברי מקראי|אלוהים שופטי|biblical,God,international
+נועה|Noa|עברי מקראי|תנועה|biblical,modern,short,gentle
+ישראל|Yisrael|עברי מקראי|נאבק עם אלוהים|biblical,vintage,God
+יעל|Yael|עברי מקראי|יעל הוא בעל חיים הרים|animal,nature,biblical,short
+עומר|Omer|עברי מקראי|אלומת שיבולים|nature,biblical,short
+איתן|Eitan|עברי מקראי|חזק, יציב|strength,biblical,short
+אסתר|Esther|פרסי מקראי|כוכב (פרסית, לא ודאי)|biblical,vintage,royal
+חנה|Hana|עברי מקראי|חן|biblical,vintage,grace
+אדל|Adel|גרמני|אצילה|international,noble,modern
+הלל|Hillel|עברי|שבח, תהילה|biblical,vintage,praise
+יהונתן|Yehonatan|עברי מקראי|ה' נתן|biblical,God,gift
+ליבי|Libi|עברי|הלב שלי|love,modern,sweet
+שמואל|Shmuel|עברי מקראי|שמע אלוהים|biblical,vintage,God
+מיכאל|Michael|עברי מקראי|מי כאל|biblical,God,angel,international
+יצחק|Yitzhak|עברי מקראי|ישחק, יצחק|biblical,vintage,joy
+שמעון|Shimon|עברי מקראי|שמיעה|biblical,vintage,tribe
+רבקה|Rivka|עברי מקראי|קשר, מקשרת (לא ודאי)|biblical,vintage
+יעקב|Yaakov|עברי מקראי|עוקב, אוחז בעקב|biblical,vintage,tribe
+רחל|Rachel|עברי מקראי|כבשה|biblical,vintage,animal
+חיים|Haim|עברי|חיים|vintage,life
+חיה|Haya|עברי|חיה, חיים|vintage,life,animal
+איתי|Itai|עברי מקראי|איתי, חבר (לא ודאי)|biblical,short
+אלה|Ela|עברי|עץ האלה|tree,nature,short
+מרים|Miriam|עברי מקראי|לא ודאי (מרירות או אהובה)|biblical,vintage
+גפן|Gefen|עברי|גפן, עץ הענבים|nature,plant,modern
+שירה|Shira|עברי|שיר|music,modern,gentle
+ליה|Lia|עברי מקראי|לא ודאי (עייפה או פרה)|biblical,short
+יובל|Yuval|עברי מקראי|נחל, תקופת שמיטה|water,nature,biblical
+אהרון|Aharon|עברי מקראי|הר? לא ודאי|biblical,vintage
+אוריה|Uriya|עברי מקראי|ה' אורי|light,God,biblical
+טליה|Talia|עברי|טל של אלוהים|nature,dew,God,modern
+אימרי|Imri|עברי מקראי|אומר, דברי|biblical,modern
+שלמה|Shlomo|עברי מקראי|שלום|biblical,royal,peace
+מיכל|Michal|עברי מקראי|מי כאל? ביקורת (לא ודאי)|biblical,royal
+רות|Ruth|עברי מקראי|ידידות, רעות (לא ודאי)|biblical,vintage,loyalty
+יונתן|Yonatan|עברי מקראי|ה' נתן|biblical,God,gift
+אור|Or|עברי|אור|light,short,modern
+עלמה|Alma|עברי מקראי|נערה צעירה|biblical,gentle,modern
+נויה|Noya|עברי|יופי, נוי|beauty,modern,gentle
+אדם|Adam|עברי מקראי|אדמה, האדם הראשון|biblical,earth,international
+רוני|Roni|עברי|שירה, רינה|music,joy,modern
+מאיר|Meir|עברי|מאיר, אור|light,vintage
+יהלי|Yahli|עברי|יהלום שלי|gem,modern
+יאיר|Yair|עברי מקראי|יאיר, יאיר אור|light,biblical
+אביב|Aviv|עברי|עונת האביב|nature,spring,modern
+רומי|Romi|בינלאומי|מרומא או שרדיקל רום|international,modern,short
+גאיה|Gaya|יווני|אדמה, אלת האדמה|earth,nature,international
+ריף|Reef|אנגלי|שונית אלמוגים|water,sea,modern
+איתמר|Itamar|עברי מקראי|אי התמרים|biblical,nature,tree
+נעמי|Naomi|עברי מקראי|נעימה|biblical,sweet,vintage
+אמה|Ema|בינלאומי|שלמה, כוללת|international,vintage
+ארבל|Arbel|עברי|מקום ושם הר ליד טבריה|nature,place,modern
+מרדכי|Mordechai|פרסי מקראי|קשור לאל מרדוך (פרסית)|biblical,vintage
+לאה|Lea|עברי מקראי|לא ודאי (עייפה או פרה)|biblical,vintage
+הודיה|Hodaya|עברי|תודה, הודאה|gratitude,God,modern
+עמית|Amit|עברי|חבר, עמית|friend,modern,short
+ליאם|Liam|אירי/גרמני|מגן נחוש, קיצור ויליאם|international,modern,short
+מלכה|Malka|עברי|מלכה|royal,vintage
+ישי|Yishai|עברי מקראי|אבי דוד, לא ודאי|biblical,vintage
+בנימין|Binyamin|עברי מקראי|בן ימין, בן הדרום|biblical,tribe,vintage
+מנחם|Menahem|עברי|מנחם, מנחם אבלים|comfort,vintage
+אליהו|Eliyahu|עברי מקראי|אלוהי הוא ה'|biblical,God,prophet
+מעיין|Maayan|עברי|מעיין מים|water,nature,modern
+עידו|Ido|עברי מקראי|לא ודאי, העיד|biblical,short
+אגם|Agam|עברי|אגם|water,nature,short
+שחר|Shahar|עברי|שחר, בוקר|light,morning,nature
+בניה|Benaya|עברי מקראי|בנה ה'|biblical,God,building
+נגה|Noga|עברי|אור זוהר, כוכב נגה|light,star,modern
+הראל|Harel|עברי מקראי|הר אל, מזבח|biblical,mountain,God
+נטע|Neta|עברי|צמח שנטע, שתיל|plant,nature,short
+יהודית|Yehudit|עברי מקראי|יהודייה|biblical,vintage
+מיאל|Miel|בינלאומי|דבש (צרפתית/ספרדית)|international,sweet,modern
+עילאי|Ilai|עברי|עליון, נעלה|high,modern
+לני|Leni|בינלאומי|קיצור הלן/אלנה|international,modern,short
+שי|Shay|עברי|מתנה|gift,short,modern
+באר|Beeri|עברי מקראי|בארי, הבאר שלי|biblical,water
+שקד|Shaked|עברי|עץ השקד|tree,nature,modern
+ינאי|Yannai|עברי|לא ודאי (שם חשמונאי)|history,vintage

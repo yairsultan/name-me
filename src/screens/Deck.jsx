@@ -3,26 +3,19 @@ import { SHOW_MEANINGS, TIER_LABELS, GENDER_LABELS, GENDER_ORDER, genderSet, gen
 
 const SWIPE_THRESHOLD = 90
 
-function CardFace({ entry }) {
+function CardFace({ entry, family }) {
   return (
     <>
-      <div className="genderchip">{GENDER_LABELS[entry.gender]}{entry.custom && entry.by ? ` · הוצע ע״י ${entry.by}` : ''}</div>
       <div className="bigname">{entry.name}</div>
-      {entry.custom ? <div className="popline"><span className="poptier">שם משלכם</span></div> : (
-      <div className="popline">
-        <span className="poptier">{TIER_LABELS[entry.popularityTier]}</span>
-        <span className="popdots">
-          {[1, 2, 3, 4].map((i) => (
-            <i key={i} className={i <= 5 - entry.popularityTier ? 'on' : ''} />
-          ))}
-        </span>
-      </div>)}
-      {!entry.custom && entry.styles?.length > 0 && (
-        <div className="styletags">{entry.styles.map((st) => <span key={st}>{st}</span>)}</div>
-      )}
-      <div className="cardspacer" />
-      <div className="popfact">
-        {entry.custom ? 'נוסף ידנית לחבילה' : <>מקום <b>#{entry.popularityRank}</b> · {entry.born2024.toLocaleString('he-IL')} תינוקות ב-2024</>}
+      {family && <div className="fullname">{entry.name} {family}</div>}
+      <div className="tagrow">
+        {entry.custom ? <span>{entry.by ? `הוצע ע״י ${entry.by}` : 'שם משלכם'}</span> : (
+          <>
+            <span>{TIER_LABELS[entry.popularityTier]}</span>
+            <span>מקום #{entry.popularityRank}</span>
+          </>
+        )}
+        {!entry.custom && entry.styles?.map((st) => <span key={st}>{st}</span>)}
       </div>
     </>
   )
@@ -78,6 +71,7 @@ export default function Deck({ store, names, room, session }) {
   const total = useMemo(() => totalInFilter(names, filters), [names, filters])
   const done = total - pool.length
   const current = pool[0]
+  const activeFilters = (filters.tiers?.length && filters.tiers.length < 4 ? 1 : 0) + (filters.styles?.length ? 1 : 0) + (filters.syl?.length ? 1 : 0) + (filters.letters?.length ? 1 : 0)
 
   function decide(decision) {
     if (!current || leaving) return
@@ -198,33 +192,24 @@ export default function Deck({ store, names, room, session }) {
 
   return (
     <>
-      {done === 0 && current && (
-        <div className="orderpick">
-          <span className="orderpick-label">סדר הצגה:</span>
-          {Object.entries(ORDER_LABELS).map(([key, label]) => (
-            <button
-              key={key}
-              className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`}
-              onClick={() => setOrder(key)}
-            >
-              {label}
-            </button>
+      <div className="toprow">
+        <div className="gchips">
+          {GENDER_ORDER.map((g) => (
+            <button key={g} className={`gchip ${genderSet(filters).includes(g) ? 'on' : ''}`} onClick={() => toggleGender(g)}>{GENDER_LABELS[g]}</button>
           ))}
+          <button className="filterbtn" aria-label="פילטרים" onClick={() => setShowFilters(true)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
+            {activeFilters > 0 && <b>{activeFilters}</b>}
+          </button>
         </div>
-      )}
-      <div className="progress">
-        <div className="track"><div className="fill" style={{ width: total ? `${(done / total) * 100}%` : 0 }} /></div>
-        <div className="label">
-          <span>{genderProgressLabel(filters)}</span>
-          <span>{done} מתוך {total}</span>
-        </div>
+        <div className="count">{done + 1 > total ? total : done + 1} / {total}</div>
       </div>
 
       <div className="deck">
         {pool.length > 2 && <div className="backcard b1" />}
         {(() => { const back = frozenBack || pool[1]; return back && (
           <div className={`backcard b2 g-${back.gender}`}>
-            <CardFace entry={back} />
+            <CardFace entry={back} family={room?.familyName} />
           </div>
         ) })()}
         {current ? (
@@ -239,7 +224,7 @@ export default function Deck({ store, names, room, session }) {
           >
             <span className="stamp like" ref={likeStampRef}>אהבנו</span>
             <span className="stamp pass" ref={passStampRef}>לא</span>
-            <CardFace entry={current} />
+            <CardFace entry={current} family={room?.familyName} />
             {SHOW_MEANINGS && current.about && (
               <button
                 className="aboutbtn"
@@ -261,7 +246,6 @@ export default function Deck({ store, names, room, session }) {
           pass last = X on the left, matching Tinder's button order. */}
       <div className="actions">
         <button className="abtn like" aria-label="אהבתי" onClick={() => decide('like')} disabled={!current}>♥</button>
-        <button className="abtn" style={{ width: 52, height: 52, fontSize: 18 }} aria-label="פילטרים" onClick={() => setShowFilters(true)}>☰</button>
         <button className="abtn pass" aria-label="דלג" onClick={() => decide('pass')} disabled={!current}>✕</button>
       </div>
 
