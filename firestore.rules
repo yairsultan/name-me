@@ -31,6 +31,10 @@ service cloud.firestore {
         allow create: if request.auth != null
           && request.resource.data.uid == request.auth.uid
           && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
+        // Undo: a parent may delete only their OWN swipe.
+        allow delete: if request.auth != null
+          && resource.data.uid == request.auth.uid
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
       }
       match /matches/{mid} {
         allow read: if isAdmin() || (request.auth != null
@@ -45,6 +49,12 @@ service cloud.firestore {
           && request.resource.data.ratings[request.auth.uid] is int
           && request.resource.data.ratings[request.auth.uid] >= 1
           && request.resource.data.ratings[request.auth.uid] <= 5;
+        // Undo of a like that formed a match: a parent may delete the match only
+        // in the same batch that removes their own swipe on that name.
+        allow delete: if request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids
+          && exists(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid))
+          && !existsAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid));
       }
     }
 
