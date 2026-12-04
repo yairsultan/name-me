@@ -141,10 +141,10 @@ export default function App() {
         <div className="logo" dir="ltr">NameMe</div>
         <div className="appbtns">
           {tab === 'deck' && deckCount && <div className="count">{deckCount}</div>}
+          <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear /></button>
           {store.mode === 'firebase' && (
             <button className="iconbtn fam" title="השולחן המשפחתי" aria-label="השולחן המשפחתי" onClick={() => setShowFamily(true)}>🥂</button>
           )}
-          <button className="iconbtn gear" title="הגדרות" aria-label="הגדרות" onClick={() => setShowSettings(true)}><IconGear /></button>
         </div>
       </header>
 
