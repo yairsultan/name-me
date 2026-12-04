@@ -34,7 +34,7 @@ export default function Onboarding({ store, onDone, initialCode }) {
   return (
     <div className="onboard">
       <div className="hero">
-        <div className="heromark"><HeartPlain size={38} color="#FAF4EC" /></div>
+        <div className="heromark"><HeartPlain size={38} color="#FFFFFF" /></div>
         <div className="herotitle" dir="ltr">Name<em>Me</em></div>
         <div className="herosub">
           מחליקים ימינה על שמות שאוהבים.<br />

@@ -1,5 +1,7 @@
 # NameMe (formerly יש שם!)
 
+Live at https://yairsultan.github.io/name-me/
+
 A Tinder-style baby-name picking app for couples. Both parents swipe right/left
 on Hebrew boy and unisex names from the Israeli CBS name pool; when both like the
 same name - it lands on the shared matches list.
