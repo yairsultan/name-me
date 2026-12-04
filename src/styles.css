@@ -449,7 +449,12 @@ input { font-family: inherit; }
 .chipbtn.danger.on { background: #B5546F; color: #fff; }
 
 /* ---------- undo ---------- */
-.abtn.undo { width: 46px; height: 46px; color: #8FA3BE; }
+.actions { position: relative; }
+.abtn.undo { position: absolute; left: 6px; top: 50%; margin-top: -17px; width: 40px; height: 40px; color: #8FA3BE; }
+@keyframes retRight { from { transform: translateX(130%) rotate(14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes retLeft { from { transform: translateX(-130%) rotate(-14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.namecard.return-right { animation: retRight .3s ease; }
+.namecard.return-left { animation: retLeft .3s ease; }
 .abtn.undo:disabled { opacity: .4; box-shadow: none; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 190px; background: #2E3A4F; color: #fff; padding: 10px 18px; border-radius: 14px; font-size: 14px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: fadeIn .2s; }
 

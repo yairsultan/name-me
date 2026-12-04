@@ -38,6 +38,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
   const [undoId, setUndoId] = useState(null) // a restored name is shown next
   const [confirmUndo, setConfirmUndo] = useState(false)
   const [toast, setToast] = useState('')
+  const [returning, setReturning] = useState(null) // { id, dir }
   const toastTimer = useRef(null)
   useEffect(() => { if (addSignal) setShowAdd(true) }, [addSignal])
   const pinnedIds = useRef([])
@@ -131,11 +132,12 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
     setConfirmUndo(false)
     setHistory((h) => h.slice(0, -1))
     setSwipes((s) => { const c = { ...s }; delete c[nameId]; return c })
+    const was = swipes[nameId]
+    setReturning({ id: nameId, dir: was?.decision === 'pass' ? 'left' : 'right' })
+    setTimeout(() => setReturning(null), 400)
     setUndoId(nameId)
-    const entry = names.find((n) => n.id === nameId)
     try {
       await store.undoSwipe(nameId)
-      showToast(`החזרנו את "${entry?.name || nameId}"`)
     } catch (e) {
       console.error('undo failed', e)
       showToast('לא הצלחנו לבטל, נסו שוב')
@@ -269,7 +271,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
           <div
             key={current.id}
             ref={cardRef}
-            className={`namecard g-${current.gender} ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''} ${riseId === current.id ? 'rise' : ''}`}
+            className={`namecard g-${current.gender} ${dragging ? 'dragging' : ''} ${leaving ? `fly-${leaving}` : ''} ${riseId === current.id ? 'rise' : ''} ${returning?.id === current.id ? `return-${returning.dir}` : ''}`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
