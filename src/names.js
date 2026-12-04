@@ -68,6 +68,7 @@ export async function loadNames() {
 // parent who typed one clearly wants to see it.
 export function matchesFilters(n, filters) {
   const tiers = filters?.tiers?.length ? filters.tiers : [1, 2, 3, 4]
+  if (n.hidden) return false // merged spelling variant: resolves by id, never shown in the deck
   if (!genderSet(filters).includes(n.gender)) return false
   if (n.custom === true) return true
   if (!tiers.includes(n.popularityTier)) return false
@@ -135,4 +136,16 @@ function orderRest(pool, order, seedStr, swipes) {
     return [...pool].sort((a, b) => hashSeed(seedStr + '|' + a.id) - hashSeed(seedStr + '|' + b.id))
   }
   return pool // 'popularity' = source order, already sorted by CBS rank
+}
+
+// A swipe on a merged spelling counts as a swipe on the kept name.
+export function withAliasSwipes(names, swipes) {
+  if (!swipes) return swipes
+  let out = swipes
+  for (const n of names) {
+    if (!n.aka || swipes[n.id]) continue
+    const hit = n.aka.map((a) => swipes[a]).find(Boolean)
+    if (hit) { if (out === swipes) out = { ...swipes }; out[n.id] = hit }
+  }
+  return out
 }

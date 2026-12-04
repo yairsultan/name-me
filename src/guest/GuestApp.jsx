@@ -77,7 +77,7 @@ export default function GuestApp({ code }) {
   const pool = useMemo(() => {
     if (!store) return []
     const ps = new Set(passed)
-    const base = names.filter((n) => !n.custom && genders.includes(n.gender) && !myPicks.has(n.id) && !ps.has(n.id))
+    const base = names.filter((n) => !n.custom && !n.hidden && genders.includes(n.gender) && !myPicks.has(n.id) && !ps.has(n.id))
     return orderPool(base, 'random', `${code}|${store.uid}`, {})
   }, [names, genders, myPicks, passed, store, code])
   const current = pool[0]
@@ -120,7 +120,7 @@ export default function GuestApp({ code }) {
   const MAX_CUSTOM = 3
   const customLeft = MAX_CUSTOM - (me?.customCount || 0)
   const qn = normalizeName(q)
-  const matchesQ = qn.length >= 1 ? names.filter((n) => !n.custom && normalizeName(n.name).includes(qn) && !myPicks.has(n.id)).slice(0, 6) : []
+  const matchesQ = qn.length >= 1 ? names.filter((n) => !n.custom && !n.hidden && normalizeName(n.name).includes(qn) && !myPicks.has(n.id)).slice(0, 6) : []
   const exact = names.find((n) => !n.custom && normalizeName(n.name) === qn)
   const validNew = /^[\u05D0-\u05EA]{2,20}$/.test(qn) && !exact && !myPicks.has(qn)
 
