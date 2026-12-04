@@ -44,7 +44,8 @@ class LocalStore {
     this.partnerJoined = false
     this._matchListeners = []
     this._roomListeners = []
-    this.matches = []
+    this.uid = 'me'
+    this.matches = JSON.parse(localStorage.getItem('yesh-shem:local-matches') || '[]') // demo/testing seed
   }
 
   async init() {
@@ -71,6 +72,14 @@ class LocalStore {
     this.swipes[nameId] = { decision, at: Date.now(), starred: starred && decision === 'like' }
     localStorage.setItem('yesh-shem:local-swipes', JSON.stringify(this.swipes))
     return { matched: false } // no partner in demo mode
+  }
+
+  async setRating(nameId, value) {
+    const m = this.matches.find((x) => x.nameId === nameId)
+    if (!m) return
+    m.ratings = { ...(m.ratings || {}), [this.uid]: value }
+    localStorage.setItem('yesh-shem:local-matches', JSON.stringify(this.matches))
+    this._matchListeners.forEach((f) => f([...this.matches]))
   }
 
   onMatches(cb) {
