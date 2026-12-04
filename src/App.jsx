@@ -11,7 +11,6 @@ import Matches from './screens/Matches.jsx'
 import Liked from './screens/Liked.jsx'
 import MatchOverlay from './components/MatchOverlay.jsx'
 import { IconDeck, IconHeart, IconStar, IconLeave, IconWhatsApp, IconGear } from './components/icons.jsx'
-import { ORDER_LABELS } from './names.js'
 import { whatsappShareUrl } from './invite.js'
 
 export default function App() {
@@ -186,20 +185,11 @@ export default function App() {
               </div>
               <button className="srow" onClick={() => { setShowSettings(false); setTab('deck'); setAddSignal((n) => n + 1) }}><span>הוספת שם משלכם</span><span className="sv">‹</span></button>
             </div>
-            <div className="sgrp">
-              <div className="srow">
-                <span>סדר הצגה</span>
-                <span className="sseg">
-                  {Object.entries(ORDER_LABELS).map(([key, label]) => (
-                    <button key={key} className={(room?.filters?.order || 'adaptive') === key ? 'on' : ''}
-                      onClick={() => store.setFilters({ ...(room?.filters || {}), order: key }).catch(console.error)}>{label}</button>
-                  ))}
-                </span>
-              </div>
-              {store.mode === 'firebase' && store.roomCode && (
+            {store.mode === 'firebase' && store.roomCode && (
+              <div className="sgrp">
                 <a className="srow" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer"><span>הזמנת בן/בת זוג</span><span className="sv"><span dir="ltr">{store.roomCode}</span><span>‹</span></span></a>
-              )}
-            </div>
+              </div>
+            )}
             {isAdmin && (
               <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setTab('admin') }}><span>ניהול</span><span className="sv">‹</span></button></div>
             )}

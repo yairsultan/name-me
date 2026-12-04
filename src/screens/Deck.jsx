@@ -352,6 +352,16 @@ export default function Deck({ store, names, room, session, onCount, addSignal }
               )}
             </div>
             <div className="fgroup">
+              <div className="fl">סדר הצגה</div>
+              <div className="fchips">
+                {Object.entries(ORDER_LABELS).map(([key, label]) => (
+                  <button key={key} className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`} onClick={() => setOrder(key)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="fgroup">
               <div className="fl">מגדר</div>
               <div className="fchips">
                 {GENDER_ORDER.map((g) => (
