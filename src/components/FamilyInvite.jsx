@@ -21,7 +21,7 @@ export default function FamilyInvite({ store, link, parentNames, onClose }) {
   return (
     <>
       <div className="sheet-back" onClick={onClose} />
-      <div className="sheet sheet-scroll famsheet">
+      <div className="sheet sheet-scroll famsheet" role="dialog" aria-modal="true">
         <div className="grab" />
         <h2>הזמנת המשפחה 🍽️</h2>
         <div className="famlist">
