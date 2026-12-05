@@ -18,9 +18,8 @@ service cloud.firestore {
       allow get: if request.auth != null;
       allow list: if isAdmin();
       // Room doc shape: only these fields, ever (no arbitrary data, no smuggled fields).
-      function roomKeysOk() {
-        return request.resource.data.keys().hasOnly(['createdAt', 'parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode'])
-          && request.resource.data.parentUids is list
+      function roomFieldsOk() {
+        return request.resource.data.parentUids is list
           && request.resource.data.parentUids.size() >= 1 && request.resource.data.parentUids.size() <= 2
           && request.resource.data.get('parents', {}) is map
           && request.resource.data.get('filters', {}) is map
@@ -33,10 +32,14 @@ service cloud.firestore {
       allow create: if request.auth != null
         && roomId.matches('^[A-Z]{2,3}-[0-9]{4}$')
         && request.resource.data.parentUids == [request.auth.uid]
-        && roomKeysOk();
+        && request.resource.data.keys().hasOnly(['createdAt', 'parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode'])
+        && roomFieldsOk();
       // Members edit the room (never remove a parent, never touch createdAt).
       // A second parent may join an open room: only parentUids + their own name entry.
-      allow update: if request.auth != null && roomKeysOk()
+      // (Judged on the fields being changed, so a room created by an older app
+      // version with an extra field still works.)
+      allow update: if request.auth != null && roomFieldsOk()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode'])
         && request.resource.data.parentUids.hasAll(resource.data.parentUids)
         && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
         && (request.auth.uid in resource.data.parentUids
