@@ -32,10 +32,12 @@ function makeFamilyCode() {
 }
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ'
+// ABC-1234: 3 letters + 4 digits (~110M codes), from the browser's secure random source.
 function makeCode() {
-  const letters = Array.from({ length: 2 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('')
-  const digits = String(Math.floor(1000 + Math.random() * 9000))
-  return `${letters}-${digits}`
+  const a = new Uint32Array(4)
+  crypto.getRandomValues(a)
+  const letters = Array.from(a.slice(0, 3), (x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join('')
+  return `${letters}-${String(1000 + (a[3] % 9000))}`
 }
 
 export class FirebaseStore {
@@ -162,6 +164,7 @@ export class FirebaseStore {
 
   async joinRoom(code, myName) {
     const normalized = code.trim().toUpperCase()
+    if (!/^[A-Z]{2,3}-[0-9]{4}$/.test(normalized)) throw new Error('הקוד לא נמצא, בדקו שוב')
     const ref = doc(this.db, 'rooms', normalized)
     const snap = await getDoc(ref)
     if (!snap.exists()) throw new Error('הקוד לא נמצא, בדקו שוב')
@@ -227,15 +230,17 @@ export class FirebaseStore {
     for (const partner of partnerUids) {
       // A like on a merged spelling counts as a like on the kept name.
       let theirs = null
+      let via = nameId
       for (const id of [nameId, ...(this.aliases?.[nameId] || [])]) {
         const snap = await getDoc(doc(swipesCol, `${partner}_${id}`))
-        if (snap.exists() && snap.data().decision === 'like') { theirs = snap; break }
+        if (snap.exists() && snap.data().decision === 'like') { theirs = snap; via = id; break }
       }
       if (theirs) {
         // Deterministic doc id: if both swipe in the same second, both writes
         // land on the same doc and the match is created exactly once.
         await setDoc(doc(this.db, 'rooms', this.session.roomCode, 'matches', nameId), {
           nameId, at: serverTimestamp(), by: [this.uid, partner],
+          ...(via !== nameId ? { via } : {}),
           // Super-likes stay hidden until here: the match doc is the first place they surface.
           starredBy: [starred ? this.uid : null, theirs.data().starred === true ? partner : null].filter(Boolean),
         })

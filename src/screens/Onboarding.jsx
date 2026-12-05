@@ -92,10 +92,10 @@ export default function Onboarding({ store, onDone, initialCode }) {
           <h3>הזינו את קוד הזוג:</h3>
           <input
             className="input code"
-            placeholder="AB-1234"
+            placeholder="ABC-1234"
             value={joinCode}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-            maxLength={7}
+            maxLength={8}
             dir="ltr"
           />
           <button className="cta" style={{ margin: '14px 0 0', width: '100%' }} disabled={busy} onClick={handleJoin}>

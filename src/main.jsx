@@ -4,7 +4,8 @@ import App from './App.jsx'
 import GuestApp from './guest/GuestApp.jsx'
 import './styles.css'
 
-const familyCode = new URLSearchParams(window.location.search).get('family')
+const rawFamily = new URLSearchParams(window.location.search).get('family')
+const familyCode = rawFamily && /^[a-z0-9]{10,40}$/.test(rawFamily) ? rawFamily : null
 createRoot(document.getElementById('root')).render(familyCode ? <GuestApp code={familyCode} /> : <App />)
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
