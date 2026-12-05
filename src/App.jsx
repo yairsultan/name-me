@@ -27,7 +27,7 @@ export default function App() {
   const [session, setSession] = useState(null)
   const [room, setRoom] = useState(null)
   // Join link from a WhatsApp invite (?code=GX-3450): pre-fills the join form.
-  const [initialCode] = useState(() => new URLSearchParams(window.location.search).get('code')?.toUpperCase() || '')
+  const [initialCode] = useState(() => (() => { const c = new URLSearchParams(window.location.search).get('code')?.toUpperCase() || ''; return /^[A-Z]{2,3}-[0-9]{4}$/.test(c) ? c : '' })())
   const [matches, setMatches] = useState([])
   const [celebration, setCelebration] = useState(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
@@ -48,7 +48,7 @@ export default function App() {
   const [restartAt, setRestartAt] = useState(0)
   useEffect(() => { setRestartAt(Number(localStorage.getItem(restartKey)) || 0) }, [restartKey])
   const [link, setLink] = useState(null)
-  const [familyParam] = useState(() => new URLSearchParams(window.location.search).get('family') || '')
+  const [familyParam] = useState(() => (() => { const c = new URLSearchParams(window.location.search).get('family') || ''; return /^[a-z0-9]{10,40}$/.test(c) ? c : '' })())
   const seenMatchIds = useRef(new Set())
   useEffect(() => { setFam(room?.familyName || '') }, [room?.familyName])
   const matchesReady = useRef(false)

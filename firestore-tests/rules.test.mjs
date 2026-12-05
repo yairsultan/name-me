@@ -251,3 +251,65 @@ t('custom: join with customCount 0 ok, 3 fails; outsiders cannot add custom', as
   const b = writeBatch(db(OUT)); b.set(doc(db(OUT), `familyLinks/${G}/picks/outsider_מיכאלה`), { uid: OUT, nameId: 'מיכאלה', starred: false, at: 5, custom: true }); await assertFails(b.commit());
 });
 test.after(() => env.cleanup());
+
+// ---- hardening bundle (Dec 5)
+const R = 'rooms/AB-1234';
+t('room: no arbitrary fields on update, members only edit allowed fields', async () => {
+  await assertSucceeds(updateDoc(doc(db(P1), R), { familyName: 'סולטן' }));
+  await assertSucceeds(updateDoc(doc(db(P2), R), { 'customNames.c_1': { id: 'c_1' } }));
+  await assertSucceeds(updateDoc(doc(db(P1), R), { filters: { tiers: [1] } }));
+  await assertFails(updateDoc(doc(db(P1), R), { evil: 'x' }));
+  await assertFails(updateDoc(doc(db(P1), R), { familyName: 'x'.repeat(41) }));
+  await assertFails(updateDoc(doc(db(P1), R), { createdAt: 5 }));
+  await assertFails(updateDoc(doc(db(P1), R), { parentUids: [P1] }));
+});
+t('room: join adds only parentUids+own parents entry, only when there is space', async () => {
+  await assertSucceeds(setDoc(doc(db('newp'), 'rooms/NEW-1111'), { parentUids: ['newp'], parents: { newp: { name: 'a' } }, filters: {}, createdAt: 1 }));
+  await assertFails(updateDoc(doc(db('joiner'), 'rooms/NEW-1111'), { parentUids: ['newp', 'joiner'], familyName: 'hijack' }));
+  await assertSucceeds(updateDoc(doc(db('joiner'), 'rooms/NEW-1111'), { parentUids: ['newp', 'joiner'], 'parents.joiner': { name: 'b' } }));
+  await assertFails(updateDoc(doc(db('third'), 'rooms/NEW-1111'), { parentUids: ['newp', 'joiner', 'third'] }));
+  await assertFails(updateDoc(doc(db('third'), 'rooms/NEW-1111'), { parentUids: ['third', 'joiner'] }));
+});
+t('room: create needs code format and allowed fields', async () => {
+  await assertFails(setDoc(doc(db('newp'), 'rooms/bad'), { parentUids: ['newp'] }));
+  await assertFails(setDoc(doc(db('newp'), 'rooms/AB-1111'), { parentUids: ['newp'], evil: 1 }));
+  await assertSucceeds(setDoc(doc(db('newp'), 'rooms/ABC-2222'), { parentUids: ['newp'] }));
+});
+t('swipe: id must be uid_nameId, decision like/pass, only known fields', async () => {
+  const s = (id, d) => setDoc(doc(db(P1), `${R}/swipes/${id}`), d);
+  await assertSucceeds(s('p1_אורי', { uid: P1, nameId: 'אורי', decision: 'pass', at: 1, starred: false }));
+  await assertFails(s('p1_other', { uid: P1, nameId: 'אורי', decision: 'like' }));
+  await assertFails(s('p1_אורי', { uid: P1, nameId: 'אורי', decision: 'maybe' }));
+  await assertFails(s('p1_אורי', { uid: P1, nameId: 'אורי', decision: 'like', evil: 1 }));
+  await assertSucceeds(s('p1_נועם', { uid: P1, nameId: 'נועם', decision: 'pass' })); // start over (update)
+});
+const likeBoth = async (a, b) => env.withSecurityRulesDisabled(async ctx => {
+  const d = ctx.firestore();
+  if (a) await setDoc(doc(d, `${R}/swipes/p1_${a}`), { uid: P1, nameId: a, decision: 'like' });
+  if (b) await setDoc(doc(d, `${R}/swipes/p2_${b}`), { uid: P2, nameId: b, decision: 'like' });
+});
+t('match: needs both likes', async () => {
+  await likeBoth('שיינא', null);
+  await assertFails(setDoc(doc(db(P1), `${R}/matches/שיינא`), { nameId: 'שיינא', at: 1, by: [P1, P2], starredBy: [] }));
+  await likeBoth(null, 'שיינא');
+  await assertSucceeds(setDoc(doc(db(P1), `${R}/matches/שיינא`), { nameId: 'שיינא', at: 1, by: [P1, P2], starredBy: [] }));
+});
+t('match: via alias like counts, wrong via or extra fields fail', async () => {
+  await likeBoth('שיינא', 'שיינה');
+  await assertFails(setDoc(doc(db(P1), `${R}/matches/שיינא`), { nameId: 'שיינא', at: 1, by: [P1, P2], starredBy: [] }));
+  await assertFails(setDoc(doc(db(P1), `${R}/matches/שיינא`), { nameId: 'שיינא', at: 1, by: [P1, P2], starredBy: [], via: 'אחר' }));
+  await assertFails(setDoc(doc(db(P1), `${R}/matches/שיינא`), { nameId: 'שיינא', at: 1, by: [P1, P2], starredBy: [], via: 'שיינה', evil: 1 }));
+  await assertSucceeds(setDoc(doc(db(P1), `${R}/matches/שיינא`), { nameId: 'שיינא', at: 1, by: [P1, P2], starredBy: [], via: 'שיינה' }));
+});
+t('match: cannot claim someone else as creator or a non-member partner', async () => {
+  await likeBoth('x1', 'x1');
+  await assertFails(setDoc(doc(db(P1), `${R}/matches/x1`), { nameId: 'x1', at: 1, by: [P2, P1], starredBy: [] }));
+  await assertFails(setDoc(doc(db(P1), `${R}/matches/x1`), { nameId: 'x1', at: 1, by: [P1, OUT], starredBy: [] }));
+});
+t('familyLink: shape and createdAt immutable', async () => {
+  await assertSucceeds(updateDoc(doc(db(P1), 'familyLinks/' + G), { familyName: 'כהן' }));
+  await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { familyName: 'x'.repeat(41) }));
+  await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { parentNames: ['a', 'b', 'c'] }));
+  await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { active: 'yes' }));
+  await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { createdAt: 7 }));
+});
