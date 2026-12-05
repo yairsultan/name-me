@@ -39,16 +39,24 @@ service cloud.firestore {
       // (Judged on the fields being changed, so a room created by an older app
       // version with an extra field still works.)
       allow update: if request.auth != null && roomFieldsOk()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode', 'deleting'])
         && request.resource.data.parentUids.hasAll(resource.data.parentUids)
         && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
         && (request.auth.uid in resource.data.parentUids
             || (resource.data.parentUids.size() < 2
                 && request.resource.data.parentUids.hasAll([request.auth.uid])
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'parents'])));
+      // Delete the room: only a parent, and only after the room was marked
+      // deleting (the app then clears swipes, matches and the family link).
+      allow delete: if request.auth != null
+        && request.auth.uid in resource.data.parentUids
+        && resource.data.get('deleting', false) == true;
+      function roomDeleting() {
+        return get(/databases/$(db)/documents/rooms/$(roomId)).data.get('deleting', false) == true;
+      }
       match /swipes/{sid} {
-        allow read: if isAdmin() || (request.auth != null
-          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids);
+        allow read: if request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
         // Swipe shape: doc id is uid_nameId, decision like/pass, nothing else.
         function swipeOk() {
           return request.resource.data.keys().hasOnly(['uid', 'nameId', 'decision', 'at', 'starred'])
@@ -69,12 +77,12 @@ service cloud.firestore {
           && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
         // Undo: a parent may delete only their OWN swipe.
         allow delete: if request.auth != null
-          && resource.data.uid == request.auth.uid
-          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids
+          && (resource.data.uid == request.auth.uid || roomDeleting());
       }
       match /matches/{mid} {
-        allow read: if isAdmin() || (request.auth != null
-          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids);
+        allow read: if request.auth != null
+          && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids;
         // A match needs two likes: mine on this name, and the partner's on this
         // name or on a merged spelling of it (`via`, a spelling alias of the name).
         allow create: if request.auth != null
@@ -101,17 +109,17 @@ service cloud.firestore {
         // in the same batch that removes their own swipe on that name.
         allow delete: if request.auth != null
           && request.auth.uid in get(/databases/$(db)/documents/rooms/$(roomId)).data.parentUids
-          && exists(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid))
+          && (roomDeleting() || exists(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid))
           && (!existsAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid))
               // Start over: own like flipped to a pass in the same batch.
-              || getAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid)).data.decision == 'pass');
+              || getAfter(/databases/$(db)/documents/rooms/$(roomId)/swipes/$(request.auth.uid + '_' + mid)).data.decision == 'pass'));
       }
     }
 
     // ------------------------------------------------- per-user app settings
     // e.g. { familyTourSeen: true }. Own document only.
     match /users/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['familyTourSeen', 'lastSeenFamilyAt']);
     }

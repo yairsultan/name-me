@@ -31,6 +31,8 @@ export default function App() {
   const [matches, setMatches] = useState([])
   const [celebration, setCelebration] = useState(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [deckCount, setDeckCount] = useState('')
   const [showSettings, setShowSettings] = useState(false)
   const [addSignal, setAddSignal] = useState(0)
@@ -82,7 +84,13 @@ export default function App() {
         setCelebration(fresh)
       }
     })
-    const offRoom = store.onRoom((r) => setRoom(r))
+    const offRoom = store.onRoom((r) => {
+      if (r.gone) {
+        store.leave().then(() => { setSession(null); setTab('deck'); alert('החדר נמחק על ידי בן/בת הזוג') })
+        return
+      }
+      setRoom(r)
+    })
     return () => { offMatches(); offRoom() }
   }, [store, session])
 
@@ -276,6 +284,7 @@ export default function App() {
             )}
             <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setConfirmRestart(true) }}><span>התחלה מחדש של השמות</span><span className="sv">‹</span></button></div>
             <div className="sgrp"><button className="srow leave" onClick={() => { setShowSettings(false); setConfirmLeave(true) }}><span>יציאה מהחדר</span></button></div>
+            <div className="sgrp"><button className="srow leave" onClick={() => { setShowSettings(false); setConfirmDelete(true) }}><span>מחיקת החדר והנתונים שלנו</span></button></div>
             <div className="snote">ההתקדמות נשמרת. אפשר לחזור עם קוד החדר</div>
           </div>
         </>
@@ -327,6 +336,31 @@ export default function App() {
             </div>
             <button className="cta" style={{ margin: '6px 0 0', width: '100%' }} onClick={() => { const t = Date.now(); localStorage.setItem(restartKey, String(t)); setRestartAt(t); setConfirmRestart(false); setTab('deck') }}>כן, מתחילים מחדש</button>
             <button className="cta secondary" style={{ margin: '10px 0 0', width: '100%' }} onClick={() => setConfirmRestart(false)}>ביטול</button>
+          </div>
+        </>
+      )}
+
+      {confirmDelete && (
+        <>
+          <div className="sheet-back" onClick={() => !deleting && setConfirmDelete(false)} />
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="מחיקת החדר והנתונים">
+            <h2>למחוק את החדר והנתונים?</h2>
+            <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>
+              יימחקו לצמיתות: כל ההחלקות, ההתאמות, הדירוגים והשמות שהוספתם, והקישור למשפחה (כולל ההמלצות שלה).
+              זה חל על שני ההורים בחדר ואי אפשר לשחזר.
+            </div>
+            <button className="cta" style={{ margin: '6px 0 0', width: '100%' }} disabled={deleting} onClick={() => setConfirmDelete(false)}>ביטול, משאירים הכול</button>
+            <button
+              className="cta secondary"
+              style={{ margin: '10px 0 0', width: '100%', color: '#C0392B' }}
+              disabled={deleting}
+              onClick={async () => {
+                setDeleting(true)
+                try { await store.deleteRoomAndData(); setConfirmDelete(false); setSession(null); setTab('deck') }
+                catch (e) { console.error(e); alert('המחיקה לא הושלמה. נסו שוב.') }
+                setDeleting(false)
+              }}
+            >{deleting ? 'מוחק…' : 'מחיקה סופית'}</button>
           </div>
         </>
       )}

@@ -131,6 +131,11 @@ class LocalStore {
     this._roomListeners.forEach((cb) => cb(this._roomState()))
   }
 
+  async deleteRoomAndData() {
+    for (const k of ['swipes', 'filters', 'matches', 'familyname']) localStorage.removeItem('yesh-shem:local-' + k)
+    await this.leave()
+  }
+
   async leave() {
     saveSession(null)
     localStorage.removeItem('yesh-shem:local-swipes')

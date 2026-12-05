@@ -176,7 +176,7 @@ t('admin can list rooms and links, others cannot', async () => {
   const a = db('adm', { email: 'yair.sultanv@gmail.com', email_verified: true });
   await assertSucceeds(getDocs(collection(a, 'rooms')));
   await assertSucceeds(getDocs(collection(a, 'familyLinks')));
-  await assertSucceeds(getDocs(collection(a, 'rooms/AB-1234/swipes')));
+  await assertFails(getDocs(collection(a, 'rooms/AB-1234/swipes')));
   await assertFails(getDocs(collection(db('fake', { email: 'yair.sultanv@gmail.com', email_verified: false }), 'rooms')));
 });
 // ---- undo (swipe + match delete)
@@ -312,4 +312,34 @@ t('familyLink: shape and createdAt immutable', async () => {
   await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { parentNames: ['a', 'b', 'c'] }));
   await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { active: 'yes' }));
   await assertFails(updateDoc(doc(db(P1), 'familyLinks/' + G), { createdAt: 7 }));
+});
+
+// ---- delete room and data + admin counts
+const ADMIN = { email: 'yair.sultanv@gmail.com', email_verified: true };
+t('delete room: needs deleting flag; partner swipes/matches deletable only then', async () => {
+  await assertFails(deleteDoc(doc(db(P1), R)));
+  await assertFails(deleteDoc(doc(db(P2), `${R}/swipes/p1_נועם`)));
+  await assertFails(updateDoc(doc(db(OUT), R), { deleting: true }));
+  await assertSucceeds(updateDoc(doc(db(P2), R), { deleting: true }));
+  await assertFails(deleteDoc(doc(db(OUT), `${R}/swipes/p1_נועם`)));
+  await assertSucceeds(deleteDoc(doc(db(P2), `${R}/swipes/p1_נועם`)));
+  await assertSucceeds(deleteDoc(doc(db(P2), `${R}/matches/נועם`)));
+  await assertFails(deleteDoc(doc(db(OUT), R)));
+  await assertSucceeds(deleteDoc(doc(db(P2), R)));
+});
+t('family link tree is deletable by a parent (picks, guests, link)', async () => {
+  await assertSucceeds(deleteDoc(doc(db(P1), `familyLinks/${G}/picks/g1_נועם`)));
+  await assertSucceeds(deleteDoc(doc(db(P1), `familyLinks/${G}/guests/g1`)));
+  await assertSucceeds(deleteDoc(doc(db(P1), 'familyLinks/' + G)));
+  await assertFails(deleteDoc(doc(db(OUT), 'familyLinks/otherlink0001')));
+});
+t('users doc: own delete only', async () => {
+  await assertSucceeds(setDoc(doc(db(P1), 'users/p1'), { familyTourSeen: true }));
+  await assertFails(deleteDoc(doc(db(P2), 'users/p1')));
+  await assertSucceeds(deleteDoc(doc(db(P1), 'users/p1')));
+});
+t('admin: lists rooms, no longer reads swipes or matches', async () => {
+  await assertSucceeds(getDocs(collection(db('adm', ADMIN), 'rooms')));
+  await assertFails(getDocs(collection(db('adm', ADMIN), `${R}/swipes`)));
+  await assertFails(getDocs(collection(db('adm', ADMIN), `${R}/matches`)));
 });

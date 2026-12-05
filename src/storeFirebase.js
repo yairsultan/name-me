@@ -11,7 +11,7 @@ import {
 } from 'firebase/auth'
 import {
   getFirestore, doc, getDoc, getDocFromCache, setDoc, updateDoc, collection,
-  query, onSnapshot, serverTimestamp, getDocs, writeBatch,
+  query, onSnapshot, serverTimestamp, getDocs, writeBatch, deleteDoc, getCountFromServer,
 } from 'firebase/firestore'
 
 const SESSION_KEY = 'yesh-shem:session'
@@ -107,30 +107,18 @@ export class FirebaseStore {
 
   get authEmail() { return this.auth?.currentUser?.email || '' }
 
-  // Admin read path: the Firestore rules grant the admin email read access to
-  // every room's swipes/matches; this just aggregates them for the admin screen.
-  async adminListRooms() {
-    const roomsSnap = await getDocs(query(collection(this.db, 'rooms')))
-    const rooms = []
-    for (const d of roomsSnap.docs) {
-      const data = d.data()
-      const swipesSnap = await getDocs(collection(this.db, 'rooms', d.id, 'swipes'))
-      const matchesSnap = await getDocs(collection(this.db, 'rooms', d.id, 'matches'))
-      const swipes = []
-      swipesSnap.forEach((s) => swipes.push(s.data()))
-      const matches = []
-      matchesSnap.forEach((m) => matches.push(m.id))
-      rooms.push({
-        code: d.id,
-        parents: Object.values(data.parents || {}).map((p) => p.name),
-        createdAt: data.createdAt?.toMillis?.() || 0,
-        likes: swipes.filter((s) => s.decision === 'like').map((s) => ({ nameId: s.nameId, uid: s.uid })),
-        passes: swipes.filter((s) => s.decision !== 'like').length,
-        matches,
-      })
-    }
-    rooms.sort((a, b) => b.createdAt - a.createdAt)
-    return rooms
+  // Admin: counts only. No names, swipes or matches are read (data minimisation).
+  async adminStats() {
+    const rooms = await getDocs(query(collection(this.db, 'rooms')))
+    let couples = 0, withFamily = 0, newest = 0
+    rooms.forEach((d) => {
+      const x = d.data()
+      if ((x.parentUids || []).length >= 2) couples++
+      if (x.familyCode) withFamily++
+      newest = Math.max(newest, x.createdAt?.toMillis?.() || 0)
+    })
+    const links = await getCountFromServer(collection(this.db, 'familyLinks'))
+    return { rooms: rooms.size, couples, withFamily, links: links.data().count, newest }
   }
   get roomCode() { return this.session?.roomCode || null }
   get partnerJoined() {
@@ -285,7 +273,7 @@ export class FirebaseStore {
 
   onRoom(cb) {
     return onSnapshot(this.roomRef(), (snap) => {
-      if (!snap.exists()) return
+      if (!snap.exists() || snap.data().deleting === true) { cb({ gone: true }); return }
       this.room = { code: this.session.roomCode, ...snap.data() }
       // Order by parentUids (creator first) so both phones show the same pair order.
       const parents = this.room.parents || {}
@@ -357,6 +345,37 @@ export class FirebaseStore {
         updateDoc(snap.ref, { parentUids: roomUids }).catch(console.error)
       }
     }, () => cb(null))
+  }
+
+  // Delete the whole room and everything under it, plus the family link tree
+  // and my settings doc. Marks the room "deleting" first (the rules let either
+  // parent delete the room's swipes/matches only then), so an interrupted run
+  // can simply be started again.
+  async deleteRoomAndData() {
+    const roomRef = this.roomRef()
+    await updateDoc(roomRef, { deleting: true })
+    const chunked = async (refs) => {
+      for (let i = 0; i < refs.length; i += 400) {
+        const batch = writeBatch(this.db)
+        refs.slice(i, i + 400).forEach((r) => batch.delete(r))
+        await batch.commit()
+      }
+    }
+    const famCode = this.room?.familyCode
+    if (famCode) {
+      for (const sub of ['picks', 'guests']) {
+        const snap = await getDocs(collection(this.db, 'familyLinks', famCode, sub))
+        await chunked(snap.docs.map((d) => d.ref))
+      }
+      try { await deleteDoc(doc(this.db, 'familyLinks', famCode)) } catch (e) { console.error(e) }
+    }
+    for (const sub of ['matches', 'swipes']) {
+      const snap = await getDocs(collection(roomRef, sub))
+      await chunked(snap.docs.map((d) => d.ref))
+    }
+    await deleteDoc(roomRef)
+    try { await deleteDoc(doc(this.db, 'users', this.uid)) } catch { /* nothing stored */ }
+    await this.leave()
   }
 
   async leave() {
