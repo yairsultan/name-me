@@ -25,6 +25,7 @@ export default function App() {
   const [fatal, setFatal] = useState(null)
   const [authed, setAuthed] = useState(false)
   const [tab, setTab] = useState('deck') // deck | matches | admin
+  useEffect(() => { document.body.dataset.tab = tab }, [tab])
   const [session, setSession] = useState(null)
   const [room, setRoom] = useState(null)
   // Join link from a WhatsApp invite (?code=GX-3450): pre-fills the join form.
