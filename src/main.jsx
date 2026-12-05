@@ -4,7 +4,9 @@ import App from './App.jsx'
 import GuestApp from './guest/GuestApp.jsx'
 import './styles.css'
 import { installKeys } from './keys.js'
+import { installBackStack } from './backstack.js'
 installKeys()
+installBackStack()
 
 const rawFamily = new URLSearchParams(window.location.search).get('family')
 const familyCode = rawFamily && /^[a-z0-9]{10,40}$/.test(rawFamily) ? rawFamily : null
