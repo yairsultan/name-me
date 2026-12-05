@@ -1,3 +1,4 @@
+import LegalLinks from '../components/LegalLinks.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { loadNames, orderPool, normalizeName, TIER_LABELS, GENDER_LABELS, GENDER_ORDER } from '../names.js'
 import { GuestStore } from './guestStore.js'
@@ -155,6 +156,7 @@ export default function GuestApp({ code }) {
           <div className="avgrid">{AVATARS.map((a) => <button key={a} className={`avopt ${avatar === a ? 'on' : ''}`} aria-pressed={avatar === a} onClick={() => setAvatar(a)}>{a}</button>)}</div>
           {err && <div className="err">{err}</div>}
           <button className="cta" style={{ width: '100%', margin: '12px 0 0' }} onClick={join}>בואו נתחיל</button>
+          <LegalLinks />
         </div>
       </div>
     )

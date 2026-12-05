@@ -3,6 +3,7 @@ import { createStore } from './store.js'
 import { loadNames, customToName } from './names.js'
 import Onboarding from './screens/Onboarding.jsx'
 import AuthScreen from './screens/AuthScreen.jsx'
+import LegalLinks from './components/LegalLinks.jsx'
 import Admin from './screens/Admin.jsx'
 
 const ADMIN_EMAIL = 'yair.sultanv@gmail.com'
@@ -287,6 +288,7 @@ export default function App() {
             <div className="sgrp"><button className="srow leave" onClick={() => { setShowSettings(false); setConfirmLeave(true) }}><span>יציאה מהחדר</span></button></div>
             <div className="sgrp"><button className="srow leave" onClick={() => { setShowSettings(false); setConfirmDelete(true) }}><span>מחיקת החדר והנתונים שלנו</span></button></div>
             <div className="snote">ההתקדמות נשמרת. אפשר לחזור עם קוד החדר</div>
+            <LegalLinks />
           </div>
         </>
       )}

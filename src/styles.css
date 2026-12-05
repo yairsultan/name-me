@@ -415,7 +415,7 @@ input { font-family: inherit; }
 .sinput { text-align: start; }
 .sheet h2, .sheet, .srow, .sseg button, .sinput { font-family: 'Heebo', system-ui, sans-serif; }
 .herotitle { font-family: 'Fredoka', 'Heebo', sans-serif; font-weight: 600; }
-.herotitle em { color: var(--blue, #5BA8DE); }
+.herotitle em { color: var(--blue, #2A74AB); }
 
 /* ---------- family invite ---------- */
 .appbtns .iconbtn.fam { background: #fff; box-shadow: 0 0 0 2px var(--blue); font-size: 17px; }
@@ -505,3 +505,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .input:foc
   outline: 3px solid #1F5F90; outline-offset: 2px;
 }
 .overlay button:focus-visible, .toast button:focus-visible { outline-color: #fff; }
+
+.legallinks { text-align: center; font-size: 12.5px; color: var(--ink-soft); margin: 18px 0 10px; }
+.legallinks a { color: var(--terra-dark); }

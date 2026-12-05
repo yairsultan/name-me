@@ -1,4 +1,4 @@
-const CACHE = 'yesh-shem-v5'
+const CACHE = 'yesh-shem-v6'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg']
 
 self.addEventListener('install', (e) => {
@@ -36,8 +36,11 @@ self.addEventListener('fetch', (e) => {
     // HTML; without it this "network" fetch can return a stale cached shell.
     e.respondWith(
       fetch(e.request, { cache: 'no-cache' }).then((res) => {
-        const copy = res.clone()
-        caches.open(CACHE).then((c) => c.put('./index.html', copy))
+        // Only the app itself is the offline shell (not privacy.html etc.).
+        if (/\/(index\.html)?$/.test(url.pathname)) {
+          const copy = res.clone()
+          caches.open(CACHE).then((c) => c.put('./index.html', copy))
+        }
         return res
       }).catch(() => caches.match('./index.html'))
     )
