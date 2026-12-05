@@ -353,6 +353,7 @@ export class FirebaseStore {
   // can simply be started again.
   async deleteRoomAndData() {
     const roomRef = this.roomRef()
+    this.selfDeleting = true
     await updateDoc(roomRef, { deleting: true })
     const chunked = async (refs) => {
       for (let i = 0; i < refs.length; i += 400) {

@@ -86,6 +86,7 @@ export default function App() {
     })
     const offRoom = store.onRoom((r) => {
       if (r.gone) {
+        if (store.selfDeleting) return // I deleted it: my own flow finishes the exit
         store.leave().then(() => { setSession(null); setTab('deck'); alert('החדר נמחק על ידי בן/בת הזוג') })
         return
       }
