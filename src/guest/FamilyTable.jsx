@@ -73,7 +73,7 @@ export default function FamilyTable({ guests, picks, names, meUid, isParent, ops
       {sel && (
         <>
           <div className="sheet-back" onClick={() => setOpen(null)} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <div className="grab" />
             <h2>{nm(byId, sel.nameId)}{sel.custom && <span className="fcust">שם חדש</span>}</h2>
             <div className="sub">המליצו על השם:</div>
@@ -96,7 +96,7 @@ export default function FamilyTable({ guests, picks, names, meUid, isParent, ops
       {manage && (
         <>
           <div className="sheet-back" onClick={() => setManage(false)} />
-          <div className="sheet sheet-scroll">
+          <div className="sheet sheet-scroll" role="dialog" aria-modal="true">
             <div className="grab" />
             <h2>ניהול אורחים</h2>
             {guests.map((g) => (
@@ -116,7 +116,7 @@ export default function FamilyTable({ guests, picks, names, meUid, isParent, ops
       {confirm && (
         <>
           <div className="sheet-back" style={{ zIndex: 60 }} onClick={() => setConfirm(null)} />
-          <div className="sheet" style={{ zIndex: 61 }}>
+          <div className="sheet" role="dialog" aria-modal="true" style={{ zIndex: 61 }}>
             <h2 style={{ fontSize: 18 }}>{confirm.text}</h2>
             <button className="cta" style={{ margin: '12px 0 0', width: '100%' }} onClick={async () => { const c = confirm; setConfirm(null); await c.run().catch(console.error) }}>כן, למחוק</button>
             <button className="cta secondary" style={{ margin: '10px 0 0', width: '100%' }} onClick={() => setConfirm(null)}>ביטול</button>

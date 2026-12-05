@@ -253,7 +253,7 @@ export default function App() {
       {showSettings && (
         <>
           <div className="sheet-back" onClick={() => setShowSettings(false)} />
-          <div className="sheet sheet-scroll settings">
+          <div className="sheet sheet-scroll settings" role="dialog" aria-modal="true">
             <div className="grab" />
             <h2>הגדרות</h2>
             <div className="sgrp">
@@ -330,7 +330,7 @@ export default function App() {
       {confirmRestart && (
         <>
           <div className="sheet-back" onClick={() => setConfirmRestart(false)} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <h2>להתחיל את השמות מההתחלה?</h2>
             <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>
               תראו שוב את כל השמות מהראשון. הבחירות שלכם נשמרות. אם תשנו החלטה על שם, ההחלטה החדשה תחליף את הישנה.
@@ -369,7 +369,7 @@ export default function App() {
       {confirmLeave && (
         <>
           <div className="sheet-back" onClick={() => { setConfirmLeave(false); setCodeCopied(false) }} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <h2>יוצאים מהזוג?</h2>
             <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>
               ההתקדמות שלכם נשמרת - כל ההחלקות וההתאמות יחכו לכם כאן.

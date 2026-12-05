@@ -152,7 +152,7 @@ export default function GuestApp({ code }) {
           <h2 style={{ textAlign: 'center', margin: '6px 0' }}>{who} מזמינים אתכם</h2>
           <div className="sub" style={{ textAlign: 'center', lineHeight: 1.7 }}>מחליקים על שמות ומציעים עד {MAX_PICKS} שמות אהובים. אי אפשר לראות מה ההורים בחרו.</div>
           <input className="input" placeholder="איך קוראים לכם?" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />
-          <div className="avgrid">{AVATARS.map((a) => <button key={a} className={`avopt ${avatar === a ? 'on' : ''}`} onClick={() => setAvatar(a)}>{a}</button>)}</div>
+          <div className="avgrid">{AVATARS.map((a) => <button key={a} className={`avopt ${avatar === a ? 'on' : ''}`} aria-pressed={avatar === a} onClick={() => setAvatar(a)}>{a}</button>)}</div>
           {err && <div className="err">{err}</div>}
           <button className="cta" style={{ width: '100%', margin: '12px 0 0' }} onClick={join}>בואו נתחיל</button>
         </div>
@@ -181,7 +181,7 @@ export default function GuestApp({ code }) {
         <button className="addp" onClick={() => setShowAdd(true)}>＋ הוספת שם</button>
         <div className="gchips">
           {GENDER_ORDER.map((g) => (
-            <button key={g} className={`gchip ${genders.includes(g) ? 'on' : ''}`} onClick={() => setGenders((s) => (s.includes(g) ? (s.length > 1 ? s.filter((x) => x !== g) : s) : [...s, g]))}>{GENDER_LABELS[g]}</button>
+            <button key={g} className={`gchip ${genders.includes(g) ? 'on' : ''}`} aria-pressed={genders.includes(g)} onClick={() => setGenders((s) => (s.includes(g) ? (s.length > 1 ? s.filter((x) => x !== g) : s) : [...s, g]))}>{GENDER_LABELS[g]}</button>
           ))}
         </div>
       </div>
@@ -211,7 +211,7 @@ export default function GuestApp({ code }) {
       {showAdd && (
         <>
           <div className="sheet-back" onClick={() => setShowAdd(false)} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <div className="grab" />
             <h2>הוספת שם</h2>
             <div className="sub">מחפשים שם קיים או מקלידים שם חדש. נחשב כאחד מ-{MAX_PICKS} ההמלצות שלכם.</div>

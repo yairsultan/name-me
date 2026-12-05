@@ -255,7 +255,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
       <div className="toprow">
         <div className="gchips">
           {GENDER_ORDER.map((g) => (
-            <button key={g} className={`gchip ${genderSet(filters).includes(g) ? 'on' : ''}`} onClick={() => toggleGender(g)}>{GENDER_LABELS[g]}</button>
+            <button key={g} className={`gchip ${genderSet(filters).includes(g) ? 'on' : ''}`} aria-pressed={genderSet(filters).includes(g)} onClick={() => toggleGender(g)}>{GENDER_LABELS[g]}</button>
           ))}
           <button className="filterbtn" aria-label="פילטרים" onClick={() => setShowFilters(true)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
@@ -319,7 +319,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
       {confirmUndo && (
         <>
           <div className="sheet-back" onClick={() => setConfirmUndo(false)} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <h2>לבטל את הלייק?</h2>
             <div className="sub" style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--ink)' }}>הלייק הזה יצר התאמה. ביטול ימחק גם את ההתאמה ואת הדירוגים שלה.</div>
             <button className="cta" style={{ margin: '6px 0 0', width: '100%' }} onClick={() => setConfirmUndo(false)}>משאירים</button>
@@ -331,7 +331,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
       {showAbout && current?.about && (
         <>
           <div className="sheet-back" onClick={() => setShowAbout(false)} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <h2 className="serif">{current.name}</h2>
             <div className="aboutlabel">משמעות</div>
             <div className="abouttext">{current.about.m}</div>
@@ -355,7 +355,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
       {showAdd && (
         <>
           <div className="sheet-back" onClick={() => setShowAdd(false)} />
-          <div className="sheet">
+          <div className="sheet" role="dialog" aria-modal="true">
             <h2>הוספת שם</h2>
             <div className="sub">השם יופיע בחבילה של שני ההורים, בראש התור</div>
             <input
@@ -365,9 +365,9 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
               onKeyDown={(e) => { if (e.key === 'Enter') submitAdd() }}
             />
             <div className="fchips" style={{ marginBottom: 12 }}>
-              <button className={`fchip ${addGender === 'M' ? 'on2' : ''}`} onClick={() => setAddGender('M')}>בן</button>
-              <button className={`fchip ${addGender === 'U' ? 'on2' : ''}`} onClick={() => setAddGender('U')}>ניטרלי</button>
-              <button className={`fchip ${addGender === 'F' ? 'on2' : ''}`} onClick={() => setAddGender('F')}>בת</button>
+              <button className={`fchip ${addGender === 'M' ? 'on2' : ''}`} aria-pressed={addGender === 'M'} onClick={() => setAddGender('M')}>בן</button>
+              <button className={`fchip ${addGender === 'U' ? 'on2' : ''}`} aria-pressed={addGender === 'U'} onClick={() => setAddGender('U')}>ניטרלי</button>
+              <button className={`fchip ${addGender === 'F' ? 'on2' : ''}`} aria-pressed={addGender === 'F'} onClick={() => setAddGender('F')}>בת</button>
             </div>
             {addError && <div className="adderr">{addError}</div>}
             <button className="cta" style={{ margin: '4px 0 0', width: '100%' }} onClick={submitAdd}>הוספה לחבילה</button>
@@ -378,14 +378,14 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
       {showFilters && (
         <>
           <div className="sheet-back" onClick={() => setShowFilters(false)} />
-          <div className="sheet sheet-scroll">
+          <div className="sheet sheet-scroll" role="dialog" aria-modal="true">
             <h2>סינון השמות</h2>
             <div className="sub">הפילטרים משותפים לשני ההורים</div>
             <div className="fgroup">
               <div className="fl">פופולריות (לפי נתוני הלמ"ס)</div>
               <div className="fchips">
                 {[1, 2, 3, 4].map((t) => (
-                  <button key={t} className={`fchip ${filters.tiers.includes(t) ? 'on' : ''}`} onClick={() => toggleTier(t)}>
+                  <button key={t} className={`fchip ${filters.tiers.includes(t) ? 'on' : ''}`} aria-pressed={filters.tiers.includes(t)} onClick={() => toggleTier(t)}>
                     {TIER_LABELS[t]}
                   </button>
                 ))}
@@ -395,7 +395,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
               <div className="fl">סגנון</div>
               <div className="fchips">
                 {STYLES.map((st) => (
-                  <button key={st} className={`fchip ${(filters.styles || []).includes(st) ? 'on' : ''}`} onClick={() => toggleIn('styles', st)}>{st}</button>
+                  <button key={st} className={`fchip ${(filters.styles || []).includes(st) ? 'on' : ''}`} aria-pressed={(filters.styles || []).includes(st)} onClick={() => toggleIn('styles', st)}>{st}</button>
                 ))}
               </div>
             </div>
@@ -403,7 +403,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
               <div className="fl">אורך</div>
               <div className="fchips">
                 {SYL_OPTIONS.map((o) => (
-                  <button key={o.key} className={`fchip ${(filters.syl || []).includes(o.key) ? 'on' : ''}`} onClick={() => toggleIn('syl', o.key)}>{o.label}</button>
+                  <button key={o.key} className={`fchip ${(filters.syl || []).includes(o.key) ? 'on' : ''}`} aria-pressed={(filters.syl || []).includes(o.key)} onClick={() => toggleIn('syl', o.key)}>{o.label}</button>
                 ))}
               </div>
             </div>
@@ -411,7 +411,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
               <div className="fl">אות ראשונה</div>
               <div className="fchips letters">
                 {letters.map((l) => (
-                  <button key={l} className={`fchip ${(filters.letters || []).includes(l) ? 'on' : ''}`} onClick={() => toggleIn('letters', l)}>{l}</button>
+                  <button key={l} className={`fchip ${(filters.letters || []).includes(l) ? 'on' : ''}`} aria-pressed={(filters.letters || []).includes(l)} onClick={() => toggleIn('letters', l)}>{l}</button>
                 ))}
               </div>
               {((filters.styles || []).length + (filters.syl || []).length + (filters.letters || []).length) > 0 && (
@@ -422,7 +422,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
               <div className="fl">סדר הצגה</div>
               <div className="fchips">
                 {Object.entries(ORDER_LABELS).map(([key, label]) => (
-                  <button key={key} className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`} onClick={() => setOrder(key)}>
+                  <button key={key} className={`fchip ${(filters.order || 'adaptive') === key ? 'on2' : ''}`} aria-pressed={(filters.order || 'adaptive') === key} onClick={() => setOrder(key)}>
                     {label}
                   </button>
                 ))}
@@ -432,7 +432,7 @@ export default function Deck({ store, names, room, session, onCount, addSignal, 
               <div className="fl">מגדר</div>
               <div className="fchips">
                 {GENDER_ORDER.map((g) => (
-                  <button key={g} className={`fchip ${genderSet(filters).includes(g) ? 'on' : ''}`} onClick={() => toggleGender(g)}>{GENDER_LABELS[g]}</button>
+                  <button key={g} className={`fchip ${genderSet(filters).includes(g) ? 'on' : ''}`} aria-pressed={genderSet(filters).includes(g)} onClick={() => toggleGender(g)}>{GENDER_LABELS[g]}</button>
                 ))}
               </div>
             </div>
