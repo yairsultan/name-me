@@ -1,3 +1,4 @@
+import LegalLinks from '../components/LegalLinks.jsx'
 import React, { useState } from 'react'
 import { HeartPlain, IconWhatsApp } from '../components/icons.jsx'
 import { inviteText, whatsappShareUrl } from '../invite.js'
@@ -107,6 +108,7 @@ export default function Onboarding({ store, onDone, initialCode }) {
 
       {err && <div className="err">{err}</div>}
       <div className="ctasub">כל הורה גולל מהטלפון שלו.<br />ההעדפות נשארות פרטיות - רואים רק התאמות משותפות.</div>
+      <LegalLinks />
     </div>
   )
 }
