@@ -4,6 +4,7 @@
 // appear as unseen, and nobody ever re-swipes a name they already answered.
 
 import { initializeApp } from 'firebase/app'
+import { useEmulators } from './emu.js'
 import {
   getAuth, onAuthStateChanged, GoogleAuthProvider,
   signInWithPopup, signInWithRedirect, getRedirectResult,
@@ -25,6 +26,7 @@ function saveSession(s) {
 }
 
 const LINK_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+import { makeRevealCode, deleteRevealTree } from './reveal/revealData.js'
 function makeFamilyCode() {
   const a = new Uint32Array(12)
   crypto.getRandomValues(a)
@@ -50,6 +52,7 @@ export class FirebaseStore {
     this.app = initializeApp(this.cfg)
     this.auth = getAuth(this.app)
     this.db = getFirestore(this.app)
+    useEmulators(this.auth, this.db)
     // Complete a redirect sign-in if the page just came back from Google.
     try { await getRedirectResult(this.auth) } catch (e) { this.authError = e }
     // Resolve the persisted auth state once (Firebase Auth keeps the session in
@@ -280,7 +283,7 @@ export class FirebaseStore {
       const uids = (this.room.parentUids || []).filter((u) => parents[u])
       const parentNames = (uids.length ? uids.map((u) => parents[u]) : Object.values(parents)).map((p) => p.name)
       const customNames = Object.values(this.room.customNames || {})
-      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], genders: ['M', 'U'] }, parentNames, customNames, familyName: this.room.familyName || '', familyCode: this.room.familyCode || '' })
+      cb({ filters: this.room.filters || { tiers: [1, 2, 3, 4], genders: ['M', 'U'] }, parentNames, customNames, familyName: this.room.familyName || '', familyCode: this.room.familyCode || '', revealCode: this.room.revealCode || '' })
     })
   }
 
@@ -329,6 +332,24 @@ export class FirebaseStore {
     return code
   }
 
+  // ---- Gender-reveal event (reveals/{code}); the room only points to it.
+  async createReveal() {
+    const code = makeRevealCode()
+    const parents = this.room?.parents || {}
+    const uids = (this.room?.parentUids || [this.uid])
+    const parentNames = uids.map((u) => parents[u]?.name).filter(Boolean)
+    const ref = doc(this.db, 'reveals', code)
+    await setDoc(ref, { closed: false, parentUids: [this.uid], parentNames, createdAt: serverTimestamp() })
+    if (uids.length > 1) await updateDoc(ref, { parentUids: uids })
+    await updateDoc(this.roomRef(), { revealCode: code })
+    return code
+  }
+
+  async deleteReveal(code) {
+    await deleteRevealTree(this.db, code)
+    await updateDoc(this.roomRef(), { revealCode: '' })
+  }
+
   async revokeFamilyLink(code) {
     await updateDoc(doc(this.db, 'familyLinks', code), { active: false })
   }
@@ -370,6 +391,8 @@ export class FirebaseStore {
       }
       try { await deleteDoc(doc(this.db, 'familyLinks', famCode)) } catch (e) { console.error(e) }
     }
+    const revCode = this.room?.revealCode
+    if (revCode) { try { await deleteRevealTree(this.db, revCode) } catch (e) { console.error(e) } }
     for (const sub of ['matches', 'swipes']) {
       const snap = await getDocs(collection(roomRef, sub))
       await chunked(snap.docs.map((d) => d.ref))

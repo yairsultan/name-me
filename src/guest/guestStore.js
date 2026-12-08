@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app'
+import { useEmulators } from '../emu.js'
 import { getAuth, onAuthStateChanged, signInAnonymously } from 'firebase/auth'
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'firebase/firestore'
 
@@ -10,6 +11,7 @@ export class GuestStore {
     this.app = initializeApp(this.cfg)
     this.auth = getAuth(this.app)
     this.db = getFirestore(this.app)
+    useEmulators(this.auth, this.db)
     await new Promise((resolve) => { const un = onAuthStateChanged(this.auth, () => { un(); resolve() }) })
     if (!this.auth.currentUser) await signInAnonymously(this.auth)
     this.uid = this.auth.currentUser.uid
