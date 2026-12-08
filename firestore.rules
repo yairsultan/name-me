@@ -27,19 +27,21 @@ service cloud.firestore {
           && request.resource.data.get('familyName', '') is string
           && request.resource.data.get('familyName', '').size() <= 40
           && request.resource.data.get('familyCode', '') is string
-          && request.resource.data.get('familyCode', '').size() <= 40;
+          && request.resource.data.get('familyCode', '').size() <= 40
+          && request.resource.data.get('revealCode', '') is string
+          && request.resource.data.get('revealCode', '').size() <= 40;
       }
       allow create: if request.auth != null
         && roomId.matches('^[A-Z]{2,3}-[0-9]{4}$')
         && request.resource.data.parentUids == [request.auth.uid]
-        && request.resource.data.keys().hasOnly(['createdAt', 'parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode'])
+        && request.resource.data.keys().hasOnly(['createdAt', 'parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode', 'revealCode'])
         && roomFieldsOk();
       // Members edit the room (never remove a parent, never touch createdAt).
       // A second parent may join an open room: only parentUids + their own name entry.
       // (Judged on the fields being changed, so a room created by an older app
       // version with an extra field still works.)
       allow update: if request.auth != null && roomFieldsOk()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode', 'deleting'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentUids', 'parents', 'filters', 'customNames', 'familyName', 'familyCode', 'revealCode', 'deleting'])
         && request.resource.data.parentUids.hasAll(resource.data.parentUids)
         && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
         && (request.auth.uid in resource.data.parentUids
@@ -122,6 +124,92 @@ service cloud.firestore {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['familyTourSeen', 'lastSeenFamilyAt']);
+    }
+
+    // ------------------------------------------------ gender-reveal party event
+    // Separate from the room and the family link: it holds NO room code and
+    // never the baby's real gender. Anyone signed in who knows the secret event
+    // code may take part (name only, no PIN, by design); the code is the
+    // access control and the collections can't be listed without it. Parents
+    // (parentUids) create, close, moderate and delete. A closed event is
+    // read-only for everyone except parents.
+    match /reveals/{rcode} {
+      function ev() {
+        return get(/databases/$(db)/documents/reveals/$(rcode)).data;
+      }
+      function isParent() {
+        return request.auth != null && request.auth.uid in ev().parentUids;
+      }
+      function isOpen() {
+        return request.auth != null && ev().get('closed', false) == false;
+      }
+      function evShapeOk() {
+        return request.resource.data.closed is bool
+          && request.resource.data.parentUids is list
+          && request.resource.data.parentUids.size() >= 1
+          && request.resource.data.parentUids.size() <= 2
+          && request.resource.data.get('parentNames', []) is list
+          && request.resource.data.get('parentNames', []).size() <= 2;
+      }
+      allow get: if request.auth != null;
+      allow list: if isAdmin();
+      allow create: if request.auth != null
+        && rcode.size() >= 10 && rcode.size() <= 40
+        && request.resource.data.keys().hasOnly(['closed', 'parentUids', 'parentNames', 'createdAt'])
+        && request.resource.data.parentUids == [request.auth.uid]
+        && request.resource.data.closed == false
+        && evShapeOk();
+      allow update: if isParent()
+        && request.resource.data.keys().hasOnly(['closed', 'parentUids', 'parentNames', 'createdAt'])
+        && request.resource.data.parentUids.hasAll(resource.data.parentUids)
+        && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
+        && evShapeOk();
+      allow delete: if isParent();
+
+      // A participant is a normalised name; the doc holds only the display name
+      // and the guess (boy / girl / none).
+      match /people/{pkey} {
+        allow read: if request.auth != null;
+        allow create, update: if isOpen()
+          && pkey.size() >= 1 && pkey.size() <= 40
+          && request.resource.data.keys().hasOnly(['key', 'name', 'guess', 'at'])
+          && request.resource.data.key == pkey
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 24
+          && request.resource.data.guess in ['', 'boy', 'girl'];
+        allow delete: if isParent();
+      }
+
+      // A suggested name; the doc id is the normalised name, so duplicates
+      // (spacing / case) can't exist. Created once, never edited.
+      match /sugs/{skey} {
+        allow read: if request.auth != null;
+        allow create: if isOpen()
+          && skey.size() >= 1 && skey.size() <= 40
+          && request.resource.data.keys().hasOnly(['key', 'name', 'gender', 'by', 'byKey', 'at'])
+          && request.resource.data.key == skey
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 30
+          && request.resource.data.gender in ['boy', 'girl', 'both']
+          && request.resource.data.by is string
+          && request.resource.data.by.size() >= 1 && request.resource.data.by.size() <= 24
+          && request.resource.data.byKey is string
+          && exists(/databases/$(db)/documents/reveals/$(rcode)/people/$(request.resource.data.byKey));
+        allow delete: if isParent();
+      }
+
+      // One heart per person per name: the doc id is nameKey_personKey.
+      match /hearts/{hid} {
+        allow read: if request.auth != null;
+        allow create: if isOpen()
+          && request.resource.data.keys().hasOnly(['skey', 'pkey', 'pname', 'at'])
+          && hid == request.resource.data.skey + '_' + request.resource.data.pkey
+          && request.resource.data.pname is string
+          && request.resource.data.pname.size() >= 1 && request.resource.data.pname.size() <= 24
+          && exists(/databases/$(db)/documents/reveals/$(rcode)/sugs/$(request.resource.data.skey))
+          && exists(/databases/$(db)/documents/reveals/$(rcode)/people/$(request.resource.data.pkey));
+        allow delete: if isParent() || isOpen();
+      }
     }
 
     // ------------------------------------------------------- family link tree

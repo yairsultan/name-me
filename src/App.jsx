@@ -1,3 +1,4 @@
+import RevealParent from './reveal/RevealParent.jsx'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createStore } from './store.js'
 import { loadNames, customToName } from './names.js'
@@ -41,6 +42,7 @@ export default function App() {
   const [fam, setFam] = useState('')
   const [codeCopied, setCodeCopied] = useState(false)
   const [showFamily, setShowFamily] = useState(false)
+  const [showReveal, setShowReveal] = useState(false)
   const [showTable, setShowTable] = useState(false)
   const [tourOn, setTourOn] = useState(false)
   const [tourSeen, setTourSeen] = useState(true) // true until we know, so nothing flashes
@@ -278,6 +280,9 @@ export default function App() {
               </div>
             )}
             {store.mode === 'firebase' && store.roomCode && (
+              <div className="sgrp"><button className="srow" onClick={() => { setShowSettings(false); setShowReveal(true) }}><span>🎉 מסיבת חשיפת מגדר</span><span className="sv">‹</span></button></div>
+            )}
+            {store.mode === 'firebase' && store.roomCode && (
               <div className="sgrp">
                 <a className="srow" href={whatsappShareUrl(store.roomCode)} target="_blank" rel="noreferrer"><span>הזמנת בן/בת זוג</span><span className="sv"><span dir="ltr">{store.roomCode}</span><span>‹</span></span></a>
               </div>
@@ -318,6 +323,9 @@ export default function App() {
         </div>
       )}
 
+      {showReveal && (
+        <div className="tableover"><RevealParent store={store} room={room} onBack={() => setShowReveal(false)} /></div>
+      )}
       {showFamily && (
         <FamilyInvite store={store} link={link} parentNames={room?.parentNames} onClose={() => setShowFamily(false)} />
       )}

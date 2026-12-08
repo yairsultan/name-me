@@ -4,6 +4,7 @@ import fs from 'fs';
 import test from 'node:test';
 const env = await initializeTestEnvironment({ projectId: 'demo-test', firestore: { rules: fs.readFileSync('../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8085 } });
 const G = 'gcode123456';
+const RV = 'revcode123456';
 const cache = new Map();
 const db = (u, tok) => { const k = u + JSON.stringify(tok || {}); if (!cache.has(k)) cache.set(k, env.authenticatedContext(u, tok).firestore()); return cache.get(k); };
 const P1 = 'p1', P2 = 'p2', GU1 = 'g1', GU2 = 'g2', OUT = 'outsider', P3 = 'pOther';
@@ -20,6 +21,10 @@ async function seed() {
     await setDoc(doc(d, `familyLinks/${G}/guests/g2`), { name: 'דודו', avatar: '👨', joinedAt: 2, pickCount: 1, starName: '', blocked: false });
     await setDoc(doc(d, `familyLinks/${G}/picks/g1_נועם`), { uid: GU1, nameId: 'נועם', starred: false, at: 1 });
     await setDoc(doc(d, `familyLinks/${G}/picks/g2_אורי`), { uid: GU2, nameId: 'אורי', starred: false, at: 2 });
+    await setDoc(doc(d, 'reveals/' + RV), { closed: false, parentUids: [P1, P2], parentNames: ['יאיר', 'עמית'] });
+    await setDoc(doc(d, `reveals/${RV}/people/דנה`), { key: 'דנה', name: 'דנה', guess: 'girl' });
+    await setDoc(doc(d, `reveals/${RV}/sugs/מאיה`), { key: 'מאיה', name: 'מאיה', gender: 'girl', by: 'דנה', byKey: 'דנה' });
+    await setDoc(doc(d, `reveals/${RV}/hearts/מאיה_דנה`), { skey: 'מאיה', pkey: 'דנה', pname: 'דנה' });
     await setDoc(doc(d, 'familyLinks/otherlink0001'), { active: true, parentUids: [P3] });
     await setDoc(doc(d, 'familyLinks/otherlink0001/guests/gx'), { name: 'x', avatar: 'x', joinedAt: 1, pickCount: 0, starName: '', blocked: false });
   });
@@ -342,4 +347,93 @@ t('admin: lists rooms, no longer reads swipes or matches', async () => {
   await assertSucceeds(getDocs(collection(db('adm', ADMIN), 'rooms')));
   await assertFails(getDocs(collection(db('adm', ADMIN), `${R}/swipes`)));
   await assertFails(getDocs(collection(db('adm', ADMIN), `${R}/matches`)));
+});
+
+// ---- gender reveal event
+const rp = (k) => doc(db(GU1), `reveals/${RV}/people/${k}`);
+const rs = (k) => doc(db(GU1), `reveals/${RV}/sugs/${k}`);
+const rh = (k) => doc(db(GU1), `reveals/${RV}/hearts/${k}`);
+t('reveal: anyone signed in with the code reads event, people, sugs, hearts', async () => {
+  await assertSucceeds(getDoc(doc(db(OUT), 'reveals/' + RV)));
+  await assertSucceeds(getDocs(collection(db(OUT), `reveals/${RV}/people`)));
+  await assertSucceeds(getDocs(collection(db(OUT), `reveals/${RV}/sugs`)));
+  await assertSucceeds(getDocs(collection(db(OUT), `reveals/${RV}/hearts`)));
+});
+t('reveal: unauthenticated cannot read', async () => assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'reveals/' + RV))));
+t('reveal: nobody but admin lists events', async () => assertFails(getDocs(collection(db(P1), 'reveals'))));
+t('reveal: parent creates event, partner added after, stranger cannot create for others', async () => {
+  await assertSucceeds(setDoc(doc(db('np'), 'reveals/newevent12345'), { closed: false, parentUids: ['np'], parentNames: ['א'] }));
+  await assertSucceeds(updateDoc(doc(db('np'), 'reveals/newevent12345'), { parentUids: ['np', 'np2'] }));
+  await assertFails(setDoc(doc(db('np'), 'reveals/newevent99999'), { closed: false, parentUids: ['someone'] }));
+  await assertFails(setDoc(doc(db('np'), 'reveals/short'), { closed: false, parentUids: ['np'] }));
+  await assertFails(setDoc(doc(db('np'), 'reveals/newevent55555'), { closed: false, parentUids: ['np'], babyGender: 'girl' }));
+});
+t('reveal: only parents close, reopen, delete the event; guests cannot take over', async () => {
+  await assertFails(updateDoc(doc(db(GU1), 'reveals/' + RV), { closed: true }));
+  await assertFails(updateDoc(doc(db(GU1), 'reveals/' + RV), { parentUids: [P1, P2, GU1] }));
+  await assertFails(deleteDoc(doc(db(GU1), 'reveals/' + RV)));
+  await assertSucceeds(updateDoc(doc(db(P1), 'reveals/' + RV), { closed: true }));
+  await assertSucceeds(updateDoc(doc(db(P2), 'reveals/' + RV), { closed: false }));
+  await assertFails(updateDoc(doc(db(P1), 'reveals/' + RV), { parentUids: [P1] }));
+  await assertFails(updateDoc(doc(db(P1), 'reveals/' + RV), { realGender: 'boy' }));
+  await assertSucceeds(deleteDoc(doc(db(P1), 'reveals/' + RV)));
+});
+t('reveal: join by name, guess, change, cancel', async () => {
+  await assertSucceeds(setDoc(rp('סבתא'), { key: 'סבתא', name: 'סבתא', guess: '' }));
+  await assertSucceeds(setDoc(rp('סבתא'), { key: 'סבתא', name: 'סבתא', guess: 'boy' }));
+  await assertSucceeds(setDoc(rp('סבתא'), { key: 'סבתא', name: 'סבתא', guess: 'girl' }));
+  await assertSucceeds(setDoc(rp('סבתא'), { key: 'סבתא', name: 'סבתא', guess: '' }));
+});
+t('reveal: people shape is enforced', async () => {
+  await assertFails(setDoc(rp('x'), { key: 'x', name: '', guess: '' }));
+  await assertFails(setDoc(rp('x'), { key: 'x', name: 'a'.repeat(25), guess: '' }));
+  await assertFails(setDoc(rp('x'), { key: 'y', name: 'x', guess: '' }));
+  await assertFails(setDoc(rp('x'), { key: 'x', name: 'x', guess: 'maybe' }));
+  await assertFails(setDoc(rp('x'), { key: 'x', name: 'x', guess: '', secret: 1 }));
+  await assertFails(setDoc(rp('a'.repeat(41)), { key: 'a'.repeat(41), name: 'x', guess: '' }));
+});
+t('reveal: suggest a name; shape, duplicate-id and unknown person rules', async () => {
+  await assertSucceeds(setDoc(rp('סבתא'), { key: 'סבתא', name: 'סבתא', guess: '' }));
+  await assertSucceeds(setDoc(rs('אורי'), { key: 'אורי', name: 'אורי', gender: 'boy', by: 'סבתא', byKey: 'סבתא' }));
+  await assertFails(setDoc(rs('x1'), { key: 'x1', name: 'x1', gender: 'alien', by: 'סבתא', byKey: 'סבתא' }));
+  await assertFails(setDoc(rs('x2'), { key: 'x2', name: 'a'.repeat(31), gender: 'boy', by: 'סבתא', byKey: 'סבתא' }));
+  await assertFails(setDoc(rs('x3'), { key: 'x4', name: 'x3', gender: 'boy', by: 'סבתא', byKey: 'סבתא' }));
+  await assertFails(setDoc(rs('x5'), { key: 'x5', name: 'x5', gender: 'both', by: 'ghost', byKey: 'ghost' }));
+  await assertFails(setDoc(rs('x6'), { key: 'x6', name: 'x6', gender: 'both', by: 'סבתא', byKey: 'סבתא', trueGender: 'boy' }));
+});
+t('reveal: suggestions are never edited or deleted by guests', async () => {
+  await assertFails(setDoc(rs('מאיה'), { key: 'מאיה', name: 'מאיה', gender: 'boy', by: 'דנה', byKey: 'דנה' }));
+  await assertFails(deleteDoc(rs('מאיה')));
+  await assertSucceeds(deleteDoc(doc(db(P1), `reveals/${RV}/sugs/מאיה`)));
+});
+t('reveal: one heart per person per name, toggle, id must match', async () => {
+  await assertSucceeds(setDoc(rp('סבתא'), { key: 'סבתא', name: 'סבתא', guess: '' }));
+  await assertSucceeds(setDoc(rh('מאיה_סבתא'), { skey: 'מאיה', pkey: 'סבתא', pname: 'סבתא' }));
+  await assertSucceeds(deleteDoc(rh('מאיה_סבתא')));
+  await assertFails(setDoc(rh('whatever'), { skey: 'מאיה', pkey: 'סבתא', pname: 'סבתא' }));
+  await assertFails(setDoc(rh('אין_סבתא'), { skey: 'אין', pkey: 'סבתא', pname: 'סבתא' }));
+  await assertFails(setDoc(rh('מאיה_רוח'), { skey: 'מאיה', pkey: 'רוח', pname: 'רוח' }));
+});
+t('reveal: closed event is read-only for guests, parents can still clean up', async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await updateDoc(doc(c.firestore(), 'reveals/' + RV), { closed: true }); });
+  await assertFails(setDoc(rp('דנה'), { key: 'דנה', name: 'דנה', guess: 'boy' }));
+  await assertFails(setDoc(rs('חדש'), { key: 'חדש', name: 'חדש', gender: 'boy', by: 'דנה', byKey: 'דנה' }));
+  await assertFails(deleteDoc(rh('מאיה_דנה')));
+  await assertSucceeds(getDocs(collection(db(GU1), `reveals/${RV}/hearts`)));
+  await assertSucceeds(deleteDoc(doc(db(P1), `reveals/${RV}/hearts/מאיה_דנה`)));
+  await assertSucceeds(deleteDoc(doc(db(P2), `reveals/${RV}/people/דנה`)));
+});
+t('reveal: parents of another room cannot moderate this event', async () => {
+  await assertFails(deleteDoc(doc(db(P3), `reveals/${RV}/sugs/מאיה`)));
+  await assertFails(deleteDoc(doc(db(P3), 'reveals/' + RV)));
+});
+t('reveal: room points to its event with revealCode only; other room fields still locked', async () => {
+  await assertSucceeds(updateDoc(doc(db(P1), 'rooms/AB-1234'), { revealCode: R }));
+  await assertFails(updateDoc(doc(db(GU1), 'rooms/AB-1234'), { revealCode: 'hack' }));
+  await assertFails(updateDoc(doc(db(P1), 'rooms/AB-1234'), { revealCode: 'a'.repeat(41) }));
+  await assertFails(updateDoc(doc(db(P1), 'rooms/AB-1234'), { revealCode: 5 }));
+});
+t('reveal: event data does not expose room data (no room code in event)', async () => {
+  const s = await assertSucceeds(getDoc(doc(db(GU1), 'reveals/' + RV))); if (JSON.stringify(s.data()).includes('AB-1234')) throw new Error('leak');
+  await assertFails(getDoc(doc(db(GU1), 'rooms/AB-1234/swipes/p1_נועם')));
 });
